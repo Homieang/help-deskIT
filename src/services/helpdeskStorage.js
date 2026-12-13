@@ -32,6 +32,98 @@ function validateRecord(record) {
   }
 }
 
+function normalizeTicket(ticket, index, data) {
+  const defaultTicket = seedData.tickets[index % seedData.tickets.length]
+  const createdBy = ticket.createdBy || ticket.requesterId || defaultTicket.createdBy
+  const requester = data.users.find((user) => user.id === createdBy)
+  const status = String(ticket.status || 'open')
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_')
+  const priority = String(ticket.priority || 'medium').toLowerCase()
+  const createdAt = ticket.createdAt || new Date().toISOString()
+  const updatedAt = ticket.updatedAt || ticket.resolvedAt || createdAt
+  const category =
+    ticket.category || ticket.categoryId || defaultTicket.category
+  const department =
+    ticket.department ||
+    ticket.departmentId ||
+    requester?.departmentId ||
+    data.departments.find((item) => item.name === requester?.department)?.id ||
+    data.departments[0]?.id ||
+    ''
+  const assignedTo = ticket.assignedTo ?? ticket.assigneeId ?? ''
+  const resolvedAt =
+    ticket.resolvedAt ||
+    (['resolved', 'closed'].includes(status) ? updatedAt : '')
+  const comments = Array.isArray(ticket.comments)
+    ? ticket.comments.map((comment) => ({
+        id: comment.id || createId(),
+        authorId: comment.authorId || comment.author || createdBy,
+        text: comment.text || '',
+        date: comment.date || comment.createdAt || createdAt,
+        internal: Boolean(comment.internal),
+      }))
+    : []
+  const statusHistory = Array.isArray(ticket.statusHistory)
+    ? ticket.statusHistory
+    : createStatusHistory(status, createdAt, updatedAt, resolvedAt, createdBy)
+  const {
+    subject,
+    requesterId,
+    assigneeId,
+    categoryId,
+    departmentId,
+    ...remainingFields
+  } = ticket
+  const normalized = {
+    ...remainingFields,
+    id: ticket.id || `TCK-${String(index + 1).padStart(3, '0')}`,
+    title: ticket.title || subject || '',
+    description: ticket.description || '',
+    category,
+    priority: priority === 'normal' ? 'medium' : priority,
+    status,
+    createdBy,
+    assignedTo,
+    department,
+    equipmentId: ticket.equipmentId || '',
+    createdAt,
+    updatedAt,
+    resolvedAt,
+    comments,
+    statusHistory,
+  }
+  const changed =
+    Boolean(subject || requesterId || assigneeId || categoryId || departmentId) ||
+    !ticket.title ||
+    !ticket.category ||
+    priority === 'normal' ||
+    !ticket.createdBy ||
+    ticket.assignedTo === undefined ||
+    !ticket.department ||
+    !ticket.updatedAt ||
+    !ticket.comments ||
+    !ticket.statusHistory
+
+  return { ticket: normalized, changed }
+}
+
+function createStatusHistory(status, createdAt, updatedAt, resolvedAt, actorId) {
+  const history = [{ status: 'open', date: createdAt, actorId }]
+
+  if (status !== 'open') {
+    history.push({ status: 'in_progress', date: updatedAt, actorId })
+  }
+  if (status === 'resolved' || status === 'closed') {
+    history.push({ status: 'resolved', date: resolvedAt, actorId })
+  }
+  if (status === 'closed') {
+    history.push({ status: 'closed', date: updatedAt, actorId })
+  }
+
+  return history
+}
+
 function readData() {
   const storage = getStorage()
   const savedData = storage.getItem(STORAGE_KEY)
@@ -72,23 +164,27 @@ function readData() {
     }
   }
 
-  const defaultTickets = seedData.tickets
-  data.tickets = data.tickets.map((ticket, index) => {
-    const defaultTicket = defaultTickets[index % defaultTickets.length]
-    const requester = data.users.find((user) => user.id === ticket.requesterId)
-    const department =
-      requester?.departmentId ||
-      data.departments.find((item) => item.name === requester?.department)?.id
-
-    if (ticket.categoryId && ticket.departmentId) return ticket
-
-    updated = true
-    return {
-      ...ticket,
-      categoryId: ticket.categoryId || defaultTicket.categoryId,
-      departmentId:
-        ticket.departmentId || department || data.departments[0]?.id,
+  data.users = data.users.map((user) => {
+    let normalized = user
+    if (user.role === 'user') {
+      updated = true
+      normalized = { ...normalized, role: 'employee' }
     }
+    if (user.id === 'user-001' && user.email === 'alex.morgan@example.com') {
+      updated = true
+      normalized = { ...normalized, email: 'admin@app.com' }
+    }
+    if (user.id === 'user-003' && user.email === 'jamie.chen@example.com') {
+      updated = true
+      normalized = { ...normalized, email: 'user@app.com' }
+    }
+    return normalized
+  })
+
+  data.tickets = data.tickets.map((ticket, index) => {
+    const result = normalizeTicket(ticket, index, data)
+    updated = updated || result.changed
+    return result.ticket
   })
 
   if (updated) writeData(data)

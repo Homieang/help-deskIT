@@ -1,4 +1,14 @@
 export const demoAccounts = [
-  { role: 'admin', email: 'admin@app.com', password: 'admin123' },
-  { role: 'user', email: 'user@app.com', password: 'user123' },
+  {
+    role: 'admin',
+    userId: 'user-001',
+    email: 'admin@app.com',
+    password: 'admin123',
+  },
+  {
+    role: 'user',
+    userId: 'user-003',
+    email: 'user@app.com',
+    password: 'user123',
+  },
 ]

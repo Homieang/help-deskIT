@@ -20,8 +20,9 @@ This front-end demo validates against the accounts above; it is not production
 authentication. When **Remember me** is selected, the signed-in account is
 saved in `localStorage` under `helpdesk-it-auth`. Otherwise, it is saved in
 `sessionStorage` and cleared when the browser session ends. The stored JSON
-contains the account email, role, and sign-in timestamp; passwords are never
-stored. Clear the key to remove a remembered sign-in.
+contains the user ID, account email, role, and sign-in timestamp; passwords are
+never stored. Clear the key to remove a remembered sign-in. The selected interface
+language is stored separately under `helpdesk-language`.
 
 The page supports English, French, and Arabic, including right-to-left layout
 for Arabic. The artwork is CSS-only.
@@ -34,6 +35,23 @@ account to navigate there. Dashboard text and labels support English, French,
 and Arabic. Its sidebar links to dashboard sections and groups them under
 Workspace, Management, and Settings. Profile opens the current demo account,
 and Reset data asks for confirmation before restoring sample data.
+
+## Ticket workflow
+
+The ticket pages are available at `/tickets`, `/tickets/new`,
+`/tickets/:ticketId`, and `/tickets/:ticketId/edit`. Administrators can browse
+all tickets or their own, filter and export results, create tickets for
+employees, assign agents, and manage the status flow. Employees can only see
+their own tickets, create requests, and edit them while they are open. Ticket
+comments include staff-only internal notes, and details can be printed or saved
+as PDF from the browser.
+
+Ticket records use `id`, `title`, `description`, `category`, `priority`,
+`status`, `createdBy`, `assignedTo`, `department`, `equipmentId`, timestamps,
+`comments`, and `statusHistory`. Use `src/services/ticketService.js` for
+role-aware ticket operations; it checks ownership and allowed status changes.
+The app is still a browser-only demo, so these checks are not a substitute for
+server-side authorization in a production deployment.
 
 ## Local helpdesk data
 
@@ -53,16 +71,17 @@ import {
 } from './services/helpdeskStorage.js'
 
 const tickets = getAll('tickets')
-const ticket = getById('tickets', 'ticket-1001')
-const newTicket = addItem('tickets', {
-  subject: 'Printer is offline',
-  status: 'open',
-  priority: 'normal',
+const existingTicket = getById('tickets', 'TCK-001')
+const newUser = addItem('users', {
+  name: 'Jordan Lee',
+  email: 'jordan@example.com',
+  role: 'employee',
+  departmentId: 'department-it',
 })
-const updatedTicket = updateItem('tickets', newTicket.id, {
-  status: 'in_progress',
+const updatedUser = updateItem('users', newUser.id, {
+  name: 'Jordan Lee (IT)',
 })
-const wasDeleted = deleteItem('tickets', newTicket.id)
+const wasDeleted = deleteItem('users', newUser.id)
 resetData() // Replaces app data with the original sample collections.
 ```
 

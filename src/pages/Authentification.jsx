@@ -2,7 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Authentification.css'
 import { demoAccounts } from '../data/demoAccounts.js'
-import { translations } from '../i18n/translations.js'
+import {
+  getLanguagePreference,
+  saveLanguagePreference,
+  translations,
+} from '../i18n/translations.js'
 import Brand from '../components/Brand.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
 
@@ -18,7 +22,7 @@ function readSavedAccount() {
     const account = JSON.parse(savedValue)
     if (
       typeof account.email === 'string' &&
-      (account.role === 'admin' || account.role === 'user')
+      ['admin', 'user', 'employee'].includes(account.role)
     ) {
       return { account, storageError: false }
     }
@@ -32,7 +36,7 @@ function readSavedAccount() {
 function Authentification() {
   const navigate = useNavigate()
   const [savedAccount] = useState(readSavedAccount)
-  const [language, setLanguage] = useState('en')
+  const [language, setLanguage] = useState(getLanguagePreference)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
@@ -55,6 +59,7 @@ function Authentification() {
   const isRtl = language === 'ar'
 
   function handleLanguageChange(nextLanguage) {
+    saveLanguagePreference(nextLanguage)
     setLanguage(nextLanguage)
     setErrors({})
     setMessage(null)
@@ -92,8 +97,9 @@ function Authentification() {
     }
 
     const user = {
+      userId: account.userId,
       email: account.email,
-      role: account.role,
+      role: account.role === 'user' ? 'employee' : account.role,
       signedInAt: new Date().toISOString(),
     }
 
@@ -242,7 +248,9 @@ function Authentification() {
               <div className="demo-accounts">
                 {demoAccounts.map((account) => (
                   <div className="demo-account" key={account.role}>
-                    <span className="demo-role">{text[account.role]}</span>
+                    <span className="demo-role">
+                      {text[account.role === 'admin' ? 'admin' : 'user']}
+                    </span>
                     <code>{account.email}</code>
                     <code>{account.password}</code>
                   </div>

@@ -5,12 +5,16 @@ import DashboardCharts from '../components/DashboardCharts.jsx'
 import KpiCard from '../components/KpiCard.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
 import { getAll, resetData } from '../services/helpdeskStorage.js'
-import { translate } from '../i18n/translations.js'
+import {
+  getLanguagePreference,
+  saveLanguagePreference,
+  translate,
+} from '../i18n/translations.js'
 import './Dashboard.css'
 
 const periods = ['day', 'week', 'month', 'year']
 const statuses = ['open', 'in_progress', 'resolved', 'closed']
-const priorities = ['urgent', 'high', 'normal', 'low']
+const priorities = ['urgent', 'high', 'medium', 'low']
 
 function loadDashboardData() {
   try {
@@ -62,7 +66,7 @@ function getPeriodStart(period) {
 
 function Dashboard() {
   const navigate = useNavigate()
-  const [language, setLanguage] = useState('en')
+  const [language, setLanguage] = useState(getLanguagePreference)
   const [period, setPeriod] = useState('year')
   const [category, setCategory] = useState('all')
   const [data, setData] = useState(loadDashboardData)
@@ -72,6 +76,10 @@ function Dashboard() {
   const [signedInAccount] = useState(readSignedInAccount)
   const { tickets, users, categories, departments, equipment, error: loadError } = data
   const direction = language === 'ar' ? 'rtl' : 'ltr'
+  function changeLanguage(nextLanguage) {
+    saveLanguagePreference(nextLanguage)
+    setLanguage(nextLanguage)
+  }
   const t = useCallback(
     (key) => translate(language, `dashboard.${key}`),
     [language],
@@ -85,7 +93,7 @@ function Dashboard() {
       const createdAt = new Date(ticket.createdAt)
       const matchesPeriod =
         !Number.isNaN(createdAt.getTime()) && createdAt >= start && createdAt <= end
-      const matchesCategory = category === 'all' || ticket.categoryId === category
+      const matchesCategory = category === 'all' || ticket.category === category
       return matchesPeriod && matchesCategory
     })
   }, [tickets, period, category])
@@ -134,8 +142,8 @@ function Dashboard() {
 
     const statusCounts = countBy(filteredTickets, (ticket) => ticket.status)
     const priorityCounts = countBy(filteredTickets, (ticket) => ticket.priority)
-    const categoryCounts = countBy(filteredTickets, (ticket) => ticket.categoryId)
-    const departmentCounts = countBy(filteredTickets, (ticket) => ticket.departmentId)
+    const categoryCounts = countBy(filteredTickets, (ticket) => ticket.category)
+    const departmentCounts = countBy(filteredTickets, (ticket) => ticket.department)
     const currentYear = new Date().getFullYear()
     const monthlyCounts = filteredTickets.reduce((counts, ticket) => {
       const createdAt = new Date(ticket.createdAt)
@@ -256,10 +264,10 @@ function Dashboard() {
               <span className="sidebar-link-icon" aria-hidden="true">▦</span>
               <span>{t('dashboardLink')}</span>
             </Link>
-            <a className="sidebar-link" href="#recent-tickets">
+            <Link className="sidebar-link" to="/tickets">
               <span className="sidebar-link-icon" aria-hidden="true">◷</span>
               <span>{t('ticketsLink')}</span>
-            </a>
+            </Link>
           </div>
           <div className="sidebar-menu-group">
             <span className="sidebar-section-label">{t('management')}</span>
@@ -327,7 +335,7 @@ function Dashboard() {
           </div>
           <LanguageSwitcher
             language={language}
-            onChange={setLanguage}
+            onChange={changeLanguage}
           />
         </header>
 
@@ -420,11 +428,11 @@ function Dashboard() {
                   {recentTickets.map((ticket) => (
                     <tr key={ticket.id}>
                       <td>
-                        <strong>{ticket.subject}</strong>
+                        <strong>{ticket.title}</strong>
                         <small>{ticket.id}</small>
                       </td>
-                      <td>{userNames[ticket.requesterId] || '—'}</td>
-                      <td>{categoryNames[ticket.categoryId] || '—'}</td>
+                      <td>{userNames[ticket.createdBy] || '—'}</td>
+                      <td>{categoryNames[ticket.category] || '—'}</td>
                       <td>
                         <span className={`priority-pill priority-${ticket.priority}`}>
                           {t(`priority.${ticket.priority}`)}
