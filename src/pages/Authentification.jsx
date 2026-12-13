@@ -1,99 +1,11 @@
 import { useState } from 'react'
 import './Authentification.css'
+import { demoAccounts } from '../data/demoAccounts.js'
+import { translations } from '../i18n/translations.js'
+import Brand from '../components/Brand.jsx'
+import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
 
 const AUTH_STORAGE_KEY = 'helpdesk-it-auth'
-
-const copy = {
-  en: {
-    welcome: 'Welcome back!',
-    subtitle: 'Sign in to manage IT tickets and assets',
-    email: 'Email address',
-    emailPlaceholder: 'Enter your mail address',
-    password: 'Password',
-    passwordPlaceholder: 'Enter password',
-    remember: 'Remember me',
-    forgot: 'Forgot password?',
-    login: 'Log In',
-    demoTitle: 'Demo accounts',
-    demoHint: 'Use either account to explore the helpdesk.',
-    admin: 'Admin',
-    user: 'User',
-    showPassword: 'Show password',
-    hidePassword: 'Hide password',
-    emailRequired: 'Please enter your email address.',
-    emailInvalid: 'Enter a valid email address.',
-    passwordRequired: 'Please enter your password.',
-    credentialsInvalid: 'That email and password combination was not recognized.',
-    signInSuccess: 'You are signed in as',
-    signOut: 'Sign out',
-    signedOut: 'You have been signed out.',
-    resetNotice: 'Contact your helpdesk administrator to reset your password.',
-    storageError: 'Your sign-in could not be saved in this browser. Please check your browser storage settings.',
-    artworkTitle: 'Support, without the noise.',
-    artworkText: 'Everything your team needs to keep work moving.',
-  },
-  fr: {
-    welcome: 'Heureux de vous revoir !',
-    subtitle: 'Connectez-vous pour gérer les tickets et les actifs informatiques',
-    email: 'Adresse e-mail',
-    emailPlaceholder: 'Saisissez votre adresse e-mail',
-    password: 'Mot de passe',
-    passwordPlaceholder: 'Saisissez votre mot de passe',
-    remember: 'Se souvenir de moi',
-    forgot: 'Mot de passe oublié ?',
-    login: 'Se connecter',
-    demoTitle: 'Comptes de démonstration',
-    demoHint: 'Utilisez un compte pour découvrir le centre de support.',
-    admin: 'Admin',
-    user: 'Utilisateur',
-    showPassword: 'Afficher le mot de passe',
-    hidePassword: 'Masquer le mot de passe',
-    emailRequired: 'Veuillez saisir votre adresse e-mail.',
-    emailInvalid: 'Saisissez une adresse e-mail valide.',
-    passwordRequired: 'Veuillez saisir votre mot de passe.',
-    credentialsInvalid: 'Cette combinaison d’adresse e-mail et de mot de passe est invalide.',
-    signInSuccess: 'Vous êtes connecté en tant que',
-    signOut: 'Se déconnecter',
-    signedOut: 'Vous êtes déconnecté.',
-    resetNotice: 'Contactez l’administrateur du support pour réinitialiser votre mot de passe.',
-    storageError: 'La connexion n’a pas pu être enregistrée dans ce navigateur. Vérifiez les paramètres de stockage.',
-    artworkTitle: 'Le support, en toute simplicité.',
-    artworkText: 'Tout ce dont votre équipe a besoin pour avancer.',
-  },
-  ar: {
-    welcome: 'مرحبًا بعودتك!',
-    subtitle: 'سجّل الدخول لإدارة تذاكر وأصول تقنية المعلومات',
-    email: 'البريد الإلكتروني',
-    emailPlaceholder: 'أدخل بريدك الإلكتروني',
-    password: 'كلمة المرور',
-    passwordPlaceholder: 'أدخل كلمة المرور',
-    remember: 'تذكرني',
-    forgot: 'هل نسيت كلمة المرور؟',
-    login: 'تسجيل الدخول',
-    demoTitle: 'حسابات تجريبية',
-    demoHint: 'استخدم أحد الحسابين لاستكشاف مكتب الدعم.',
-    admin: 'المسؤول',
-    user: 'مستخدم',
-    showPassword: 'إظهار كلمة المرور',
-    hidePassword: 'إخفاء كلمة المرور',
-    emailRequired: 'يرجى إدخال بريدك الإلكتروني.',
-    emailInvalid: 'أدخل عنوان بريد إلكتروني صالحًا.',
-    passwordRequired: 'يرجى إدخال كلمة المرور.',
-    credentialsInvalid: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-    signInSuccess: 'تم تسجيل الدخول باسم',
-    signOut: 'تسجيل الخروج',
-    signedOut: 'تم تسجيل خروجك.',
-    resetNotice: 'يرجى التواصل مع مسؤول مكتب الدعم لإعادة تعيين كلمة المرور.',
-    storageError: 'تعذر حفظ تسجيل الدخول في هذا المتصفح. تحقق من إعدادات التخزين.',
-    artworkTitle: 'دعم تقني، بكل سهولة.',
-    artworkText: 'كل ما يحتاجه فريقك لمواصلة العمل.',
-  },
-}
-
-const demoAccounts = [
-  { role: 'admin', email: 'admin@app.com', password: 'admin123' },
-  { role: 'user', email: 'user@app.com', password: 'user123' },
-]
 
 function readSavedAccount() {
   try {
@@ -128,16 +40,16 @@ function Authentification() {
     if (savedAccount.account) {
       return {
         type: 'success',
-        text: `${copy.en.signInSuccess} ${savedAccount.account.email}.`,
+        text: `${translations.en.signInSuccess} ${savedAccount.account.email}.`,
       }
     }
     if (savedAccount.storageError) {
-      return { type: 'error', text: copy.en.storageError }
+      return { type: 'error', text: translations.en.storageError }
     }
     return null
   })
   const [signedInAccount, setSignedInAccount] = useState(savedAccount.account)
-  const text = copy[language]
+  const text = translations[language]
   const isRtl = language === 'ar'
 
   function handleLanguageChange(nextLanguage) {
@@ -211,29 +123,11 @@ function Authentification() {
       <section className="form-panel" aria-labelledby="login-title">
         <div className="form-shell">
           <header className="topbar">
-            <a className="brand" href="/" aria-label="Helpdesk home">
-              <span className="brand-mark" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-              </span>
-              <span className="brand-name">helpdesk<span>it</span></span>
-            </a>
-
-            <nav className="language-switcher" aria-label="Language">
-              {['fr', 'ar', 'en'].map((option) => (
-                <button
-                  aria-pressed={language === option}
-                  className={language === option ? 'language-active' : ''}
-                  key={option}
-                  onClick={() => handleLanguageChange(option)}
-                  type="button"
-                >
-                  {option.toUpperCase()}
-                </button>
-              ))}
-            </nav>
+            <Brand />
+            <LanguageSwitcher
+              language={language}
+              onChange={handleLanguageChange}
+            />
           </header>
 
           <div className="form-content">

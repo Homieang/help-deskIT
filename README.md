@@ -30,7 +30,7 @@ for Arabic. The artwork is CSS-only.
 
 The app seeds sample users, tickets, and assets into `localStorage` on first
 load. Data lives under `helpdesk-it-data`; initialization leaves existing data
-untouched. Use the store from `src/data/helpdeskStorage.js` anywhere in the app:
+untouched. Use the store from `src/services/helpdeskStorage.js` anywhere in the app:
 
 ```js
 import {
@@ -40,7 +40,7 @@ import {
   getById,
   resetData,
   updateItem,
-} from './data/helpdeskStorage.js'
+} from './services/helpdeskStorage.js'
 
 const tickets = getAll('tickets')
 const ticket = getById('tickets', 'ticket-1001')
@@ -61,3 +61,11 @@ resetData() // Replaces app data with the original sample users, tickets, and as
 `false`. `resetData()` resets only helpdesk app data, not the separate sign-in
 key. This browser-only store is intended for development and demos, not as a
 replacement for a server database.
+
+## Project structure
+
+- `src/pages/` contains full application pages.
+- `src/components/` contains reusable interface pieces.
+- `src/services/` contains local persistence and other app services.
+- `src/i18n/` contains supported language translations.
+- `src/data/` contains seed and demo data.

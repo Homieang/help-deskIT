@@ -1,4 +1,4 @@
-import seedData from './seedData.js'
+import seedData from '../data/seedData.js'
 
 export const STORAGE_KEY = 'helpdesk-it-data'
 

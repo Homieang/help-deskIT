@@ -1,0 +1,19 @@
+function LanguageSwitcher({ language, onChange }) {
+  return (
+    <nav className="language-switcher" aria-label="Language">
+      {['fr', 'ar', 'en'].map((option) => (
+        <button
+          aria-pressed={language === option}
+          className={language === option ? 'language-active' : ''}
+          key={option}
+          onClick={() => onChange(option)}
+          type="button"
+        >
+          {option.toUpperCase()}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+export default LanguageSwitcher

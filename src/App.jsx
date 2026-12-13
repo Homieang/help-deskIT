@@ -1,4 +1,4 @@
-import Authentification from './Authentification.jsx'
+import Authentification from './pages/Authentification.jsx'
 
 function App() {
   return <Authentification />
