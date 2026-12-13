@@ -2,54 +2,62 @@ import seedData from './seedData.js'
 
 export const STORAGE_KEY = 'helpdesk-it-data'
 
-function clone(value) {
+function copy(value) {
   return JSON.parse(JSON.stringify(value))
 }
 
 function getStorage() {
   try {
     return window.localStorage
-  } catch (error) {
-    throw new Error(`Local storage is unavailable: ${error.message}`, { cause: error })
+  } catch {
+    throw new Error('Local storage is unavailable in this browser.')
   }
 }
 
-function validateCollectionName(collection) {
-  if (typeof collection !== 'string' || collection.trim() === '') {
+function validateCollection(collection) {
+  if (typeof collection !== 'string' || !collection.trim()) {
     throw new TypeError('Collection name must be a non-empty string.')
+  }
+}
+
+function validateId(id) {
+  if (id === undefined || id === null) {
+    throw new TypeError('A record ID is required.')
   }
 }
 
 function validateRecord(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) {
-    throw new TypeError('Data must be a plain object.')
+    throw new TypeError('A record must be an object.')
   }
 }
 
 function readData() {
   const storage = getStorage()
-  const storedValue = storage.getItem(STORAGE_KEY)
+  const savedData = storage.getItem(STORAGE_KEY)
 
-  if (storedValue === null) {
-    const initialData = clone(seedData)
+  if (savedData === null) {
+    const initialData = copy(seedData)
     storage.setItem(STORAGE_KEY, JSON.stringify(initialData))
     return initialData
   }
 
   let data
   try {
-    data = JSON.parse(storedValue)
+    data = JSON.parse(savedData)
   } catch (error) {
-    throw new Error(`Helpdesk data could not be parsed: ${error.message}`, { cause: error })
+    throw new Error('Helpdesk data in local storage is not valid JSON.', {
+      cause: error,
+    })
   }
 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    throw new TypeError('Stored Helpdesk data must be an object of collections.')
+    throw new TypeError('Helpdesk data must contain collections.')
   }
 
-  for (const [collection, records] of Object.entries(data)) {
+  for (const [name, records] of Object.entries(data)) {
     if (!Array.isArray(records)) {
-      throw new TypeError(`Stored collection "${collection}" must be an array.`)
+      throw new TypeError(`The "${name}" collection must be an array.`)
     }
   }
 
@@ -64,38 +72,34 @@ function createId() {
   if (globalThis.crypto?.randomUUID) {
     return globalThis.crypto.randomUUID()
   }
+
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export function initializeData() {
-  return clone(readData())
+  return copy(readData())
 }
 
 export function getAll(collection) {
-  validateCollectionName(collection)
-  const data = readData()
-  return clone(data[collection] || [])
+  validateCollection(collection)
+  return copy(readData()[collection] || [])
 }
 
 export function getById(collection, id) {
-  validateCollectionName(collection)
-  if (id === undefined || id === null) {
-    throw new TypeError('A record ID is required.')
-  }
-
-  const record = readData()[collection]?.find((item) => item.id === id)
-  return record ? clone(record) : null
+  validateCollection(collection)
+  validateId(id)
+  return getAll(collection).find((record) => record.id === id) || null
 }
 
 export function addItem(collection, record) {
-  validateCollectionName(collection)
+  validateCollection(collection)
   validateRecord(record)
 
   const data = readData()
   const records = data[collection] || []
   const newRecord = { ...record, id: record.id ?? createId() }
 
-  if (typeof newRecord.id !== 'string' || newRecord.id.trim() === '') {
+  if (typeof newRecord.id !== 'string' || !newRecord.id.trim()) {
     throw new TypeError('Record ID must be a non-empty string.')
   }
   if (records.some((item) => item.id === newRecord.id)) {
@@ -104,14 +108,12 @@ export function addItem(collection, record) {
 
   data[collection] = [...records, newRecord]
   writeData(data)
-  return clone(newRecord)
+  return copy(newRecord)
 }
 
 export function updateItem(collection, id, updates) {
-  validateCollectionName(collection)
-  if (id === undefined || id === null) {
-    throw new TypeError('A record ID is required.')
-  }
+  validateCollection(collection)
+  validateId(id)
   validateRecord(updates)
   if (updates.id !== undefined && updates.id !== id) {
     throw new TypeError('Record IDs cannot be changed.')
@@ -119,26 +121,25 @@ export function updateItem(collection, id, updates) {
 
   const data = readData()
   const records = data[collection] || []
-  const recordIndex = records.findIndex((item) => item.id === id)
-  if (recordIndex === -1) return null
+  const currentRecord = records.find((record) => record.id === id)
+  if (!currentRecord) return null
 
-  const updatedRecord = { ...records[recordIndex], ...updates, id }
-  data[collection] = records.map((item, index) =>
-    index === recordIndex ? updatedRecord : item,
+  const updatedRecord = { ...currentRecord, ...updates, id }
+  data[collection] = records.map((record) =>
+    record.id === id ? updatedRecord : record,
   )
+
   writeData(data)
-  return clone(updatedRecord)
+  return copy(updatedRecord)
 }
 
 export function deleteItem(collection, id) {
-  validateCollectionName(collection)
-  if (id === undefined || id === null) {
-    throw new TypeError('A record ID is required.')
-  }
+  validateCollection(collection)
+  validateId(id)
 
   const data = readData()
   const records = data[collection] || []
-  const remainingRecords = records.filter((item) => item.id !== id)
+  const remainingRecords = records.filter((record) => record.id !== id)
   if (remainingRecords.length === records.length) return false
 
   data[collection] = remainingRecords
@@ -147,7 +148,7 @@ export function deleteItem(collection, id) {
 }
 
 export function resetData() {
-  const initialData = clone(seedData)
+  const initialData = copy(seedData)
   writeData(initialData)
-  return clone(initialData)
+  return copy(initialData)
 }
