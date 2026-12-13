@@ -48,6 +48,16 @@ function TicketForm() {
     }
   })
   const firstEmployee = lookups.users.find((item) => item.role === 'employee')
+  const activeDepartments = lookups.departments.filter(
+    (item) => item.status === 'active',
+  )
+  const firstActiveDepartment = activeDepartments[0]
+  const initialRequester = lookups.users.find(
+    (item) =>
+      item.id ===
+      (initialTicket.ticket?.createdBy ||
+        (isAdmin ? firstEmployee?.id : user.id)),
+  )
   const [form, setForm] = useState(() => ({
     title: initialTicket.ticket?.title || '',
     description: initialTicket.ticket?.description || '',
@@ -60,7 +70,13 @@ function TicketForm() {
     assignedTo: initialTicket.ticket?.assignedTo || '',
     department:
       initialTicket.ticket?.department ||
-      (isAdmin ? firstEmployee?.departmentId : user.departmentId) ||
+      (isAdmin
+        ? activeDepartments.some(
+            (item) => item.id === initialRequester?.departmentId,
+          )
+          ? initialRequester.departmentId
+          : firstActiveDepartment?.id
+        : user.departmentId) ||
       '',
     equipmentId: initialTicket.ticket?.equipmentId || '',
   }))
@@ -80,8 +96,13 @@ function TicketForm() {
       [name]: value,
       ...(name === 'createdBy'
         ? {
-            department:
-              lookups.users.find((item) => item.id === value)?.departmentId || '',
+            department: (() => {
+              const nextDepartmentId =
+                lookups.users.find((item) => item.id === value)?.departmentId
+              return activeDepartments.some((item) => item.id === nextDepartmentId)
+                ? nextDepartmentId
+                : firstActiveDepartment?.id || ''
+            })(),
           }
         : {}),
     }))
@@ -128,6 +149,20 @@ function TicketForm() {
   const pageTitle = isEditing ? t('editTitle') : t('createTitle')
   const employeeRequesters = lookups.users.filter(
     (item) => item.role === 'employee' || item.id === form.createdBy,
+  )
+  const departmentOptions = [...activeDepartments]
+  if (
+    isEditing &&
+    form.department &&
+    !departmentOptions.some((item) => item.id === form.department)
+  ) {
+    const existingInactiveDepartment = lookups.departments.find(
+      (item) => item.id === form.department,
+    )
+    if (existingInactiveDepartment) departmentOptions.push(existingInactiveDepartment)
+  }
+  const userDepartment = lookups.departments.find(
+    (item) => item.id === user.departmentId,
   )
 
   if (isEditing && !initialTicket.ticket) {
@@ -244,10 +279,22 @@ function TicketForm() {
               <span>{t('departmentLabel')}</span>
               <select name="department" onChange={updateField} value={form.department}>
                 <option value="">{t('allDepartments')}</option>
-                {lookups.departments.map((item) => (
+                {departmentOptions.map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
               </select>
+            </label>
+          )}
+          {!isAdmin && (
+            <label className="ticket-form-field">
+              <span>{translate(language, 'departments.ticketDepartmentReadOnly')}</span>
+              <input
+                readOnly
+                value={
+                  userDepartment?.name ||
+                  translate(language, 'departments.noDepartment')
+                }
+              />
             </label>
           )}
 

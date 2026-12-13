@@ -2,6 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getCurrentUser } from './services/sessionService.js'
 import Authentification from './pages/Authentification.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import DepartmentDetails from './pages/DepartmentDetails.jsx'
+import DepartmentForm from './pages/DepartmentForm.jsx'
+import Departments from './pages/Departments.jsx'
 import TicketDetails from './pages/TicketDetails.jsx'
 import TicketForm from './pages/TicketForm.jsx'
 import Tickets from './pages/Tickets.jsx'
@@ -60,6 +63,38 @@ function App() {
           element={
             <RequireRole allowedRoles={['admin', 'employee']}>
               <TicketDetails />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/departments"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <Departments />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/departments/new"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <DepartmentForm />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/departments/:departmentId/edit"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <DepartmentForm />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/departments/:departmentId"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <DepartmentDetails />
             </RequireRole>
           }
         />

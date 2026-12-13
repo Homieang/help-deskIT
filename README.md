@@ -53,6 +53,17 @@ role-aware ticket operations; it checks ownership and allowed status changes.
 The app is still a browser-only demo, so these checks are not a substitute for
 server-side authorization in a production deployment.
 
+## Department management
+
+Administrators can manage departments at `/departments`, create or edit
+department metadata, and view assigned employees and ticket statistics.
+Department managers must be existing users, names are unique, and department
+deletion is blocked while users or tickets still reference it. Employee counts
+are derived from users. Users and tickets keep the department ID, so renaming a
+department updates its displayed name without changing its relationships.
+Inactive departments are omitted from ticket department choices; employees see
+their own department in their profile and ticket form.
+
 ## Local helpdesk data
 
 The app seeds sample users, tickets, categories, departments, and equipment into

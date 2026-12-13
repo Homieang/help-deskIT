@@ -61,7 +61,7 @@ function validateTicketFields(ticket) {
   }
 }
 
-function validateAssignment(ticket) {
+function validateAssignment(ticket, allowedInactiveDepartmentId = '') {
   if (ticket.assignedTo) {
     const assignee = getById('users', ticket.assignedTo)
     if (!assignee || !['admin', 'agent'].includes(assignee.role)) {
@@ -69,8 +69,15 @@ function validateAssignment(ticket) {
     }
   }
 
-  if (ticket.department && !getById('departments', ticket.department)) {
-    throw new Error('Select a valid department.')
+  if (ticket.department) {
+    const department = getById('departments', ticket.department)
+    if (!department) throw new Error('Select a valid department.')
+    if (
+      department.status === 'inactive' &&
+      ticket.department !== allowedInactiveDepartmentId
+    ) {
+      throw new Error('Select an active department.')
+    }
   }
   if (ticket.equipmentId && !getById('equipment', ticket.equipmentId)) {
     throw new Error('Select valid equipment or leave this field empty.')
@@ -130,7 +137,10 @@ export function createTicket(fields) {
   }
 
   validateTicketFields(ticket)
-  validateAssignment(ticket)
+  validateAssignment(
+    ticket,
+    user.role === 'employee' ? user.departmentId || '' : '',
+  )
   ticket.statusHistory.push({
     status: 'open',
     date: ticket.createdAt,
@@ -175,7 +185,7 @@ export function updateTicket(id, changes) {
 
   const updatedTicket = { ...ticket, ...changes }
   validateTicketFields(updatedTicket)
-  validateAssignment(updatedTicket)
+  validateAssignment(updatedTicket, ticket.department)
 
   const now = new Date().toISOString()
   if (changes.createdBy && changes.createdBy !== ticket.createdBy) {

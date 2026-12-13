@@ -22,6 +22,9 @@ function TicketPageFrame({
           <nav aria-label="Main navigation" className="tickets-page-nav">
             <Link to="/dashboard">{translate(language, 'tickets.dashboard')}</Link>
             <Link to="/tickets">{translate(language, 'tickets.pageTitle')}</Link>
+            {user.role === 'admin' && (
+              <Link to="/departments">{translate(language, 'dashboard.departmentsLink')}</Link>
+            )}
           </nav>
           <LanguageSwitcher language={language} onChange={onLanguageChange} />
           <div className="tickets-page-user">

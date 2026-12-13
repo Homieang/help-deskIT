@@ -1,6 +1,7 @@
 import seedData from '../data/seedData.js'
 
 export const STORAGE_KEY = 'helpdesk-it-data'
+const DEPARTMENT_SCHEMA_KEY = 'helpdesk-it-departments-v1'
 
 function copy(value) {
   return JSON.parse(JSON.stringify(value))
@@ -32,6 +33,63 @@ function validateRecord(record) {
   }
 }
 
+function findDepartmentId(value, departments) {
+  if (!value) return ''
+  const department = departments.find(
+    (item) =>
+      item.id === value ||
+      item.name?.trim().toLowerCase() === String(value).trim().toLowerCase(),
+  )
+  return department?.id || ''
+}
+
+function normalizeDepartment(department, index, users, backfillSeedManager) {
+  const seedDepartment = seedData.departments.find(
+    (item) =>
+      item.id === department.id ||
+      item.name.toLowerCase() === String(department.name || '').trim().toLowerCase(),
+  )
+  const defaultAdminId = users.find((user) => user.role === 'admin')?.id
+  const shouldUseSeedManager =
+    backfillSeedManager &&
+    seedDepartment?.managerId &&
+    department.managerId === defaultAdminId &&
+    seedDepartment.managerId !== defaultAdminId &&
+    department.createdAt !== seedDepartment.createdAt
+  const savedManager = users.find((user) => user.id === department.managerId)
+  const managerId =
+    (shouldUseSeedManager || !savedManager
+      ? seedDepartment?.managerId || department.managerId
+      : department.managerId) ||
+    seedDepartment?.managerId ||
+    defaultAdminId ||
+    ''
+  const status = String(
+    department.status || seedDepartment?.status || 'active',
+  ).toLowerCase()
+  const normalized = {
+    ...department,
+    id: department.id || `DEP-${String(index + 1).padStart(3, '0')}`,
+    name:
+      typeof department.name === 'string'
+        ? department.name.trim()
+        : seedDepartment?.name || '',
+    description: String(
+      department.description || seedDepartment?.description || '',
+    ),
+    managerId,
+    location: String(department.location || seedDepartment?.location || ''),
+    email: String(department.email || seedDepartment?.email || ''),
+    phone: String(department.phone || seedDepartment?.phone || ''),
+    status: ['active', 'inactive'].includes(status) ? status : 'active',
+    createdAt: department.createdAt || seedDepartment?.createdAt || new Date().toISOString(),
+  }
+  const changed = Object.keys(normalized).some(
+    (field) => normalized[field] !== department[field],
+  )
+  return { department: normalized, changed }
+}
+
 function normalizeTicket(ticket, index, data) {
   const defaultTicket = seedData.tickets[index % seedData.tickets.length]
   const createdBy = ticket.createdBy || ticket.requesterId || defaultTicket.createdBy
@@ -45,12 +103,9 @@ function normalizeTicket(ticket, index, data) {
   const category =
     ticket.category || ticket.categoryId || defaultTicket.category
   const department =
-    ticket.department ||
-    ticket.departmentId ||
-    requester?.departmentId ||
-    data.departments.find((item) => item.name === requester?.department)?.id ||
-    data.departments[0]?.id ||
-    ''
+    findDepartmentId(ticket.department, data.departments) ||
+    findDepartmentId(ticket.departmentId, data.departments) ||
+    findDepartmentId(requester?.departmentId, data.departments)
   const assignedTo = ticket.assignedTo ?? ticket.assigneeId ?? ''
   const resolvedAt =
     ticket.resolvedAt ||
@@ -100,7 +155,7 @@ function normalizeTicket(ticket, index, data) {
     priority === 'normal' ||
     !ticket.createdBy ||
     ticket.assignedTo === undefined ||
-    !ticket.department ||
+    ticket.department !== department ||
     !ticket.updatedAt ||
     !ticket.comments ||
     !ticket.statusHistory
@@ -131,6 +186,7 @@ function readData() {
   if (savedData === null) {
     const initialData = copy(seedData)
     storage.setItem(STORAGE_KEY, JSON.stringify(initialData))
+    storage.setItem(DEPARTMENT_SCHEMA_KEY, '1')
     return initialData
   }
 
@@ -164,6 +220,20 @@ function readData() {
     }
   }
 
+  const backfillSeedManager = storage.getItem(DEPARTMENT_SCHEMA_KEY) !== '1'
+  let departmentsChanged = false
+  data.departments = data.departments.map((department, index) => {
+    const result = normalizeDepartment(
+      department,
+      index,
+      data.users,
+      backfillSeedManager,
+    )
+    departmentsChanged = departmentsChanged || result.changed
+    return result.department
+  })
+  updated = updated || departmentsChanged
+
   data.users = data.users.map((user) => {
     let normalized = user
     if (user.role === 'user') {
@@ -178,6 +248,15 @@ function readData() {
       updated = true
       normalized = { ...normalized, email: 'user@app.com' }
     }
+    const departmentId = findDepartmentId(
+      normalized.departmentId || normalized.department,
+      data.departments,
+    )
+    if (normalized.departmentId !== departmentId || normalized.department) {
+      updated = true
+      normalized = { ...normalized, departmentId }
+      delete normalized.department
+    }
     return normalized
   })
 
@@ -188,6 +267,7 @@ function readData() {
   })
 
   if (updated) writeData(data)
+  if (backfillSeedManager) storage.setItem(DEPARTMENT_SCHEMA_KEY, '1')
   return data
 }
 
@@ -277,5 +357,6 @@ export function deleteItem(collection, id) {
 export function resetData() {
   const initialData = copy(seedData)
   writeData(initialData)
+  getStorage().setItem(DEPARTMENT_SCHEMA_KEY, '1')
   return copy(initialData)
 }

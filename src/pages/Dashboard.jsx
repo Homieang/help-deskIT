@@ -177,9 +177,7 @@ function Dashboard() {
         values: Array.from({ length: 12 }, (_, month) => monthlyCounts[month] || 0),
       },
       department: {
-        labels: departments.map((item) =>
-          t(`departments.${item.id.replace('department-', '')}`),
-        ),
+        labels: departments.map((item) => item.name),
         values: departments.map((item) => departmentCounts[item.id] || 0),
       },
     }
@@ -245,6 +243,14 @@ function Dashboard() {
     ]),
   )
   const userNames = Object.fromEntries(users.map((user) => [user.id, user.name]))
+  const signedInUser = users.find(
+    (user) =>
+      user.id === signedInAccount?.userId ||
+      user.email === signedInAccount?.email,
+  )
+  const profileDepartment = departments.find(
+    (department) => department.id === signedInUser?.departmentId,
+  )
   const profileName = signedInAccount?.email?.split('@')[0] || t('guest')
   const profileRole = signedInAccount?.role
     ? translate(language, signedInAccount.role)
@@ -275,10 +281,12 @@ function Dashboard() {
               <span className="sidebar-link-icon" aria-hidden="true">♙</span>
               <span>{t('usersLink')}</span>
             </a>
-            <a className="sidebar-link" href="#dashboard-departments">
-              <span className="sidebar-link-icon" aria-hidden="true">⌂</span>
-              <span>{t('departmentsLink')}</span>
-            </a>
+            {signedInAccount?.role === 'admin' && (
+              <Link className="sidebar-link" to="/departments">
+                <span className="sidebar-link-icon" aria-hidden="true">⌂</span>
+                <span>{t('departmentsLink')}</span>
+              </Link>
+            )}
             <a className="sidebar-link" href="#dashboard-categories">
               <span className="sidebar-link-icon" aria-hidden="true">◇</span>
               <span>{t('categoriesLink')}</span>
@@ -481,6 +489,12 @@ function Dashboard() {
                 <dt>{t('roleLabel')}</dt>
                 <dd>{profileRole}</dd>
               </div>
+              {profileDepartment && (
+                <div>
+                  <dt>{translate(language, 'departments.profileDepartment')}</dt>
+                  <dd>{profileDepartment.name}</dd>
+                </div>
+              )}
             </dl>
           </section>
         </div>
