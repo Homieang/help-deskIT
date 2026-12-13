@@ -1,0 +1,85 @@
+const seedData = {
+  users: [
+    {
+      id: 'user-001',
+      name: 'Alex Morgan',
+      email: 'alex.morgan@example.com',
+      role: 'admin',
+      department: 'IT Support',
+    },
+    {
+      id: 'user-002',
+      name: 'Sam Rivera',
+      email: 'sam.rivera@example.com',
+      role: 'agent',
+      department: 'IT Support',
+    },
+    {
+      id: 'user-003',
+      name: 'Jamie Chen',
+      email: 'jamie.chen@example.com',
+      role: 'employee',
+      department: 'Finance',
+    },
+  ],
+  tickets: [
+    {
+      id: 'ticket-1001',
+      subject: 'Laptop cannot connect to Wi-Fi',
+      description: 'Connection drops whenever I join the office network.',
+      status: 'open',
+      priority: 'high',
+      requesterId: 'user-003',
+      assigneeId: 'user-002',
+      createdAt: '2026-12-10T09:15:00.000Z',
+    },
+    {
+      id: 'ticket-1002',
+      subject: 'Request access to design software',
+      description: 'Please install the design suite on my workstation.',
+      status: 'in_progress',
+      priority: 'normal',
+      requesterId: 'user-003',
+      assigneeId: 'user-002',
+      createdAt: '2026-12-11T13:40:00.000Z',
+    },
+    {
+      id: 'ticket-1003',
+      subject: 'Email signature update',
+      description: 'Update my title in the company email signature.',
+      status: 'resolved',
+      priority: 'low',
+      requesterId: 'user-001',
+      assigneeId: 'user-002',
+      createdAt: '2026-12-08T11:05:00.000Z',
+    },
+  ],
+  assets: [
+    {
+      id: 'asset-2001',
+      name: 'ThinkPad T14',
+      assetTag: 'HD-LAP-014',
+      type: 'laptop',
+      status: 'assigned',
+      assignedToId: 'user-003',
+    },
+    {
+      id: 'asset-2002',
+      name: 'Dell UltraSharp 27',
+      assetTag: 'HD-MON-027',
+      type: 'monitor',
+      status: 'assigned',
+      assignedToId: 'user-002',
+    },
+    {
+      id: 'asset-2003',
+      name: 'iPhone 15',
+      assetTag: 'HD-MOB-015',
+      type: 'mobile',
+      status: 'available',
+      assignedToId: null,
+    },
+  ],
+}
+
+export default seedData
