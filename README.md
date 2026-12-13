@@ -31,13 +31,16 @@ for Arabic. The artwork is CSS-only.
 The dashboard is available at `/dashboard` and includes period/category filters,
 ticket metrics, five charts, and a recent-ticket list. Sign in with either demo
 account to navigate there. Dashboard text and labels support English, French,
-and Arabic.
+and Arabic. Its sidebar links to dashboard sections and groups them under
+Workspace, Management, and Settings. Profile opens the current demo account,
+and Reset data asks for confirmation before restoring sample data.
 
 ## Local helpdesk data
 
-The app seeds sample users, tickets, categories, departments, and equipment into `localStorage` on first
-load. Data lives under `helpdesk-it-data`; initialization leaves existing data
-untouched. Use the store from `src/services/helpdeskStorage.js` anywhere in the app:
+The app seeds sample users, tickets, categories, departments, and equipment into
+`localStorage` on first load. Data lives under `helpdesk-it-data`; initialization
+leaves existing data untouched. Use the store from
+`src/services/helpdeskStorage.js` anywhere in the app:
 
 ```js
 import {
@@ -67,8 +70,8 @@ resetData() // Replaces app data with the original sample collections.
 `updateItem` return `null` when the record is not found; `deleteItem` returns
 `false`. `resetData()` resets only helpdesk app data, not the separate sign-in
 key. Older saved data is extended with the new dashboard collections without
-overwriting existing tickets and users. This browser-only store is intended for development and demos, not as a
-replacement for a server database.
+overwriting existing tickets and users. This browser-only store is intended for
+development and demos, not as a replacement for a server database.
 
 ## Project structure
 

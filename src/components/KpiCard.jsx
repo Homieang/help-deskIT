@@ -1,6 +1,6 @@
-function KpiCard({ icon, label, value, tone = 'violet' }) {
+function KpiCard({ id, icon, label, value, tone = 'violet' }) {
   return (
-    <article className="kpi-card">
+    <article className="kpi-card" id={id}>
       <span className={`kpi-icon kpi-icon-${tone}`} aria-hidden="true">
         {icon}
       </span>

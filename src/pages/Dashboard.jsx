@@ -4,7 +4,7 @@ import Brand from '../components/Brand.jsx'
 import DashboardCharts from '../components/DashboardCharts.jsx'
 import KpiCard from '../components/KpiCard.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
-import { getAll } from '../services/helpdeskStorage.js'
+import { getAll, resetData } from '../services/helpdeskStorage.js'
 import { translate } from '../i18n/translations.js'
 import './Dashboard.css'
 
@@ -34,6 +34,17 @@ function loadDashboardData() {
   }
 }
 
+function readSignedInAccount() {
+  try {
+    const savedAccount =
+      window.localStorage.getItem('helpdesk-it-auth') ||
+      window.sessionStorage.getItem('helpdesk-it-auth')
+    return savedAccount ? JSON.parse(savedAccount) : null
+  } catch {
+    return null
+  }
+}
+
 function getPeriodStart(period) {
   const start = new Date()
   start.setHours(0, 0, 0, 0)
@@ -54,8 +65,11 @@ function Dashboard() {
   const [language, setLanguage] = useState('en')
   const [period, setPeriod] = useState('year')
   const [category, setCategory] = useState('all')
-  const [data] = useState(loadDashboardData)
+  const [data, setData] = useState(loadDashboardData)
   const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [signedInAccount] = useState(readSignedInAccount)
   const { tickets, users, categories, departments, equipment, error: loadError } = data
   const direction = language === 'ar' ? 'rtl' : 'ltr'
   const t = useCallback(
@@ -181,8 +195,25 @@ function Dashboard() {
     }
   }
 
+  function handleResetData() {
+    if (!window.confirm(t('confirmReset'))) return
+
+    try {
+      resetData()
+      const refreshedData = loadDashboardData()
+      setData(refreshedData)
+      setPeriod('year')
+      setCategory('all')
+      setActionError(refreshedData.error)
+      setNotice(refreshedData.error ? '' : t('resetComplete'))
+    } catch (error) {
+      setActionError(error.message)
+      setNotice('')
+    }
+  }
+
   const cards = [
-    { icon: '#', label: t('stats.tickets'), value: stats.totalTickets, tone: 'violet' },
+    { id: 'dashboard-tickets', icon: '#', label: t('stats.tickets'), value: stats.totalTickets, tone: 'violet' },
     { icon: '◷', label: t('stats.open'), value: stats.openTickets, tone: 'blue' },
     { icon: '✓', label: t('stats.resolved'), value: stats.resolvedTickets, tone: 'green' },
     {
@@ -194,8 +225,8 @@ function Dashboard() {
           : `${stats.averageResolution.toFixed(1)} ${t('hours')}`,
       tone: 'amber',
     },
-    { icon: '♙', label: t('stats.users'), value: stats.totalUsers, tone: 'blue' },
-    { icon: '▣', label: t('stats.equipment'), value: stats.totalEquipment, tone: 'violet' },
+    { id: 'dashboard-users', icon: '♙', label: t('stats.users'), value: stats.totalUsers, tone: 'blue' },
+    { id: 'dashboard-equipment', icon: '▣', label: t('stats.equipment'), value: stats.totalEquipment, tone: 'violet' },
     { icon: '!', label: t('stats.urgent'), value: stats.urgentTickets, tone: 'red' },
   ]
 
@@ -206,24 +237,78 @@ function Dashboard() {
     ]),
   )
   const userNames = Object.fromEntries(users.map((user) => [user.id, user.name]))
+  const profileName = signedInAccount?.email?.split('@')[0] || t('guest')
+  const profileRole = signedInAccount?.role
+    ? translate(language, signedInAccount.role)
+    : t('guest')
 
   return (
     <main className="dashboard-layout" dir={direction} lang={language}>
       <aside className="dashboard-sidebar">
         <Brand to="/dashboard" />
-        <span className="sidebar-section-label">{t('navSection')}</span>
-        <nav className="sidebar-nav" aria-label={t('navSection')}>
-          <Link className="sidebar-link sidebar-link-active" to="/dashboard">
-            <span className="sidebar-link-icon" aria-hidden="true">▦</span>
-            <span>{t('dashboardLink')}</span>
-          </Link>
+        <nav className="sidebar-nav" aria-label={t('title')}>
+          <div className="sidebar-menu-group">
+            <span className="sidebar-section-label">{t('navSection')}</span>
+            <Link
+              className="sidebar-link sidebar-link-active"
+              to="/dashboard#dashboard-top"
+            >
+              <span className="sidebar-link-icon" aria-hidden="true">▦</span>
+              <span>{t('dashboardLink')}</span>
+            </Link>
+            <a className="sidebar-link" href="#recent-tickets">
+              <span className="sidebar-link-icon" aria-hidden="true">◷</span>
+              <span>{t('ticketsLink')}</span>
+            </a>
+          </div>
+          <div className="sidebar-menu-group">
+            <span className="sidebar-section-label">{t('management')}</span>
+            <a className="sidebar-link" href="#dashboard-users">
+              <span className="sidebar-link-icon" aria-hidden="true">♙</span>
+              <span>{t('usersLink')}</span>
+            </a>
+            <a className="sidebar-link" href="#dashboard-departments">
+              <span className="sidebar-link-icon" aria-hidden="true">⌂</span>
+              <span>{t('departmentsLink')}</span>
+            </a>
+            <a className="sidebar-link" href="#dashboard-categories">
+              <span className="sidebar-link-icon" aria-hidden="true">◇</span>
+              <span>{t('categoriesLink')}</span>
+            </a>
+            <a className="sidebar-link" href="#dashboard-equipment">
+              <span className="sidebar-link-icon" aria-hidden="true">▣</span>
+              <span>{t('equipmentLink')}</span>
+            </a>
+          </div>
+          <div className="sidebar-menu-group">
+            <span className="sidebar-section-label">{t('settings')}</span>
+            <button
+              className="sidebar-link sidebar-action"
+              onClick={handleResetData}
+              type="button"
+            >
+              <span className="sidebar-link-icon" aria-hidden="true">↻</span>
+              <span>{t('resetData')}</span>
+            </button>
+            <button
+              aria-haspopup="dialog"
+              className="sidebar-link sidebar-action"
+              onClick={() => setProfileOpen(true)}
+              type="button"
+            >
+              <span className="sidebar-link-icon" aria-hidden="true">◉</span>
+              <span>{t('profile')}</span>
+            </button>
+          </div>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-user">
-            <span className="user-avatar">A</span>
+            <span className="user-avatar">
+              {(signedInAccount?.email?.[0] || 'G').toUpperCase()}
+            </span>
             <span className="sidebar-user-copy">
-              <strong>Alex Morgan</strong>
-              <small>{translate(language, 'admin')}</small>
+              <strong>{signedInAccount?.email || t('guest')}</strong>
+              <small>{profileRole}</small>
             </span>
           </div>
           <button className="sidebar-signout" onClick={handleSignOut} type="button">
@@ -233,10 +318,10 @@ function Dashboard() {
         </div>
       </aside>
 
-      <div className="dashboard-main">
+      <div className="dashboard-main" id="dashboard-top">
         <header className="dashboard-header">
           <div>
-            <p className="dashboard-greeting">{t('greeting')}, Alex</p>
+            <p className="dashboard-greeting">{t('greeting')}, {profileName}</p>
             <h1>{t('title')}</h1>
             <p className="dashboard-subtitle">{t('subtitle')}</p>
           </div>
@@ -281,6 +366,11 @@ function Dashboard() {
             {t('loadingError')} {loadError || actionError}
           </p>
         )}
+        {notice && (
+          <p className="dashboard-notice" role="status">
+            {notice}
+          </p>
+        )}
 
         <section className="kpi-grid" aria-label={t('title')}>
           {cards.map((card) => (
@@ -291,6 +381,10 @@ function Dashboard() {
         <DashboardCharts
           charts={chartData}
           rtl={direction === 'rtl'}
+          sectionIds={{
+            categories: 'dashboard-categories',
+            departments: 'dashboard-departments',
+          }}
           titles={{
             status: t('charts.status'),
             priority: t('charts.priority'),
@@ -300,7 +394,7 @@ function Dashboard() {
           }}
         />
 
-        <section className="recent-tickets-card">
+        <section className="recent-tickets-card" id="recent-tickets">
           <div className="recent-tickets-heading">
             <h2>{t('recentTickets')}</h2>
             <span>{filteredTickets.length}</span>
@@ -349,6 +443,40 @@ function Dashboard() {
           )}
         </section>
       </div>
+      {profileOpen && (
+        <div className="profile-overlay">
+          <section
+            aria-labelledby="profile-dialog-title"
+            aria-modal="true"
+            className="profile-dialog"
+            role="dialog"
+          >
+            <button
+              aria-label={t('close')}
+              className="profile-close"
+              onClick={() => setProfileOpen(false)}
+              type="button"
+            >
+              ×
+            </button>
+            <span className="profile-dialog-avatar">
+              {(signedInAccount?.email?.[0] || 'G').toUpperCase()}
+            </span>
+            <h2 id="profile-dialog-title">{t('profileTitle')}</h2>
+            <p className="profile-name">{profileName}</p>
+            <dl className="profile-details">
+              <div>
+                <dt>{t('emailLabel')}</dt>
+                <dd>{signedInAccount?.email || t('guest')}</dd>
+              </div>
+              <div>
+                <dt>{t('roleLabel')}</dt>
+                <dd>{profileRole}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      )}
     </main>
   )
 }

@@ -78,16 +78,16 @@ const radarOptions = {
   },
 }
 
-function ChartCard({ title, children }) {
+function ChartCard({ id, title, children }) {
   return (
-    <section className="dashboard-chart-card">
+    <section className="dashboard-chart-card" id={id}>
       <h2>{title}</h2>
       <div className="dashboard-chart">{children}</div>
     </section>
   )
 }
 
-function DashboardCharts({ charts, titles, rtl }) {
+function DashboardCharts({ charts, titles, sectionIds, rtl }) {
   const legendOptions = rtl
     ? {
         ...baseOptions,
@@ -163,13 +163,13 @@ function DashboardCharts({ charts, titles, rtl }) {
           options={{ ...legendOptions, cutout: '66%' }}
         />
       </ChartCard>
-      <ChartCard title={titles.category}>
+      <ChartCard id={sectionIds.categories} title={titles.category}>
         <Bar data={categoryData} options={axisOptions} />
       </ChartCard>
       <ChartCard title={titles.monthly}>
         <Line data={monthlyData} options={axisOptions} />
       </ChartCard>
-      <ChartCard title={titles.department}>
+      <ChartCard id={sectionIds.departments} title={titles.department}>
         <Radar data={departmentData} options={radarOptions} />
       </ChartCard>
     </div>
