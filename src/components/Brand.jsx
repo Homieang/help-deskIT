@@ -1,6 +1,9 @@
-function Brand() {
+import { Link } from 'react-router-dom'
+import './Brand.css'
+
+function Brand({ to = '/' }) {
   return (
-    <a className="brand" href="/" aria-label="Helpdesk home">
+    <Link className="brand" to={to} aria-label="Helpdesk home">
       <span className="brand-mark" aria-hidden="true">
         <span />
         <span />
@@ -8,7 +11,7 @@ function Brand() {
         <span />
       </span>
       <span className="brand-name">helpdesk<span>it</span></span>
-    </a>
+    </Link>
   )
 }
 

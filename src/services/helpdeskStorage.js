@@ -61,6 +61,37 @@ function readData() {
     }
   }
 
+  let updated = false
+  for (const [name, records] of Object.entries(seedData)) {
+    if (!(name in data)) {
+      data[name] =
+        name === 'equipment' && Array.isArray(data.assets)
+          ? data.assets
+          : copy(records)
+      updated = true
+    }
+  }
+
+  const defaultTickets = seedData.tickets
+  data.tickets = data.tickets.map((ticket, index) => {
+    const defaultTicket = defaultTickets[index % defaultTickets.length]
+    const requester = data.users.find((user) => user.id === ticket.requesterId)
+    const department =
+      requester?.departmentId ||
+      data.departments.find((item) => item.name === requester?.department)?.id
+
+    if (ticket.categoryId && ticket.departmentId) return ticket
+
+    updated = true
+    return {
+      ...ticket,
+      categoryId: ticket.categoryId || defaultTicket.categoryId,
+      departmentId:
+        ticket.departmentId || department || data.departments[0]?.id,
+    }
+  })
+
+  if (updated) writeData(data)
   return data
 }
 

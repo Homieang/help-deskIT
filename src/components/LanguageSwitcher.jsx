@@ -1,3 +1,5 @@
+import './LanguageSwitcher.css'
+
 function LanguageSwitcher({ language, onChange }) {
   return (
     <nav className="language-switcher" aria-label="Language">

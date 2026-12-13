@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Authentification.css'
 import { demoAccounts } from '../data/demoAccounts.js'
 import { translations } from '../i18n/translations.js'
@@ -29,6 +30,7 @@ function readSavedAccount() {
 }
 
 function Authentification() {
+  const navigate = useNavigate()
   const [savedAccount] = useState(readSavedAccount)
   const [language, setLanguage] = useState('en')
   const [email, setEmail] = useState('')
@@ -102,6 +104,7 @@ function Authentification() {
       otherStorage.removeItem(AUTH_STORAGE_KEY)
       setSignedInAccount(user)
       setMessage({ type: 'success', text: `${text.signInSuccess} ${user.email}.` })
+      navigate('/dashboard')
     } catch {
       setMessage({ type: 'error', text: text.storageError })
     }

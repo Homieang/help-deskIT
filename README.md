@@ -26,9 +26,16 @@ stored. Clear the key to remove a remembered sign-in.
 The page supports English, French, and Arabic, including right-to-left layout
 for Arabic. The artwork is CSS-only.
 
+## Dashboard
+
+The dashboard is available at `/dashboard` and includes period/category filters,
+ticket metrics, five charts, and a recent-ticket list. Sign in with either demo
+account to navigate there. Dashboard text and labels support English, French,
+and Arabic.
+
 ## Local helpdesk data
 
-The app seeds sample users, tickets, and assets into `localStorage` on first
+The app seeds sample users, tickets, categories, departments, and equipment into `localStorage` on first
 load. Data lives under `helpdesk-it-data`; initialization leaves existing data
 untouched. Use the store from `src/services/helpdeskStorage.js` anywhere in the app:
 
@@ -53,13 +60,14 @@ const updatedTicket = updateItem('tickets', newTicket.id, {
   status: 'in_progress',
 })
 const wasDeleted = deleteItem('tickets', newTicket.id)
-resetData() // Replaces app data with the original sample users, tickets, and assets.
+resetData() // Replaces app data with the original sample collections.
 ```
 
 `addItem` generates a string ID when one is not supplied. `getById` and
 `updateItem` return `null` when the record is not found; `deleteItem` returns
 `false`. `resetData()` resets only helpdesk app data, not the separate sign-in
-key. This browser-only store is intended for development and demos, not as a
+key. Older saved data is extended with the new dashboard collections without
+overwriting existing tickets and users. This browser-only store is intended for development and demos, not as a
 replacement for a server database.
 
 ## Project structure

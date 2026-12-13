@@ -1,0 +1,179 @@
+import {
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  Filler,
+  Legend,
+  LinearScale,
+  LineElement,
+  PointElement,
+  RadialLinearScale,
+  Tooltip,
+} from 'chart.js'
+import { Bar, Doughnut, Line, Pie, Radar } from 'react-chartjs-2'
+
+ChartJS.register(
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  Filler,
+  Legend,
+  LinearScale,
+  LineElement,
+  PointElement,
+  RadialLinearScale,
+  Tooltip,
+)
+
+const palette = ['#5b55d9', '#26b5c7', '#f4b740', '#f17b72', '#8f78e8', '#64b78a']
+
+const baseOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      position: 'bottom',
+      labels: {
+        color: '#777b91',
+        boxWidth: 9,
+        boxHeight: 9,
+        usePointStyle: true,
+        pointStyle: 'circle',
+        padding: 18,
+        font: { family: 'Inter, system-ui, sans-serif', size: 10 },
+      },
+    },
+  },
+}
+
+const axisOptions = {
+  ...baseOptions,
+  plugins: { ...baseOptions.plugins, legend: { display: false } },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: { color: '#85889a', font: { size: 10 } },
+      border: { display: false },
+    },
+    y: {
+      beginAtZero: true,
+      grid: { color: '#f0f1f6' },
+      ticks: { precision: 0, color: '#85889a', font: { size: 10 } },
+      border: { display: false },
+    },
+  },
+}
+
+const radarOptions = {
+  ...baseOptions,
+  scales: {
+    r: {
+      beginAtZero: true,
+      ticks: { precision: 0, display: false },
+      grid: { color: '#ececf3' },
+      angleLines: { color: '#ececf3' },
+      pointLabels: { color: '#777b91', font: { size: 10 } },
+    },
+  },
+}
+
+function ChartCard({ title, children }) {
+  return (
+    <section className="dashboard-chart-card">
+      <h2>{title}</h2>
+      <div className="dashboard-chart">{children}</div>
+    </section>
+  )
+}
+
+function DashboardCharts({ charts, titles, rtl }) {
+  const legendOptions = rtl
+    ? {
+        ...baseOptions,
+        plugins: {
+          ...baseOptions.plugins,
+          legend: { ...baseOptions.plugins.legend, rtl: true, textDirection: 'rtl' },
+        },
+      }
+    : baseOptions
+  const statusData = {
+    labels: charts.status.labels,
+    datasets: [{
+      data: charts.status.values,
+      backgroundColor: ['#f3b843', '#5b55d9', '#28b58e', '#a8acbb'],
+      borderColor: '#fff',
+      borderWidth: 3,
+      hoverOffset: 5,
+    }],
+  }
+  const priorityData = {
+    labels: charts.priority.labels,
+    datasets: [{
+      data: charts.priority.values,
+      backgroundColor: ['#e95764', '#f49a54', '#5b8ee4', '#61b78c'],
+      borderColor: '#fff',
+      borderWidth: 3,
+      hoverOffset: 5,
+    }],
+  }
+  const categoryData = {
+    labels: charts.category.labels,
+    datasets: [{
+      data: charts.category.values,
+      backgroundColor: palette,
+      borderRadius: 6,
+      maxBarThickness: 34,
+    }],
+  }
+  const monthlyData = {
+    labels: charts.monthly.labels,
+    datasets: [{
+      data: charts.monthly.values,
+      borderColor: '#5b55d9',
+      backgroundColor: 'rgba(91, 85, 217, 0.12)',
+      fill: true,
+      tension: 0.35,
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      pointBackgroundColor: '#5b55d9',
+    }],
+  }
+  const departmentData = {
+    labels: charts.department.labels,
+    datasets: [{
+      label: titles.department,
+      data: charts.department.values,
+      borderColor: '#5b55d9',
+      backgroundColor: 'rgba(91, 85, 217, 0.16)',
+      pointBackgroundColor: '#26b5c7',
+      pointBorderColor: '#fff',
+      pointRadius: 3,
+    }],
+  }
+
+  return (
+    <div className="dashboard-charts-grid">
+      <ChartCard title={titles.status}>
+        <Pie data={statusData} options={legendOptions} />
+      </ChartCard>
+      <ChartCard title={titles.priority}>
+        <Doughnut
+          data={priorityData}
+          options={{ ...legendOptions, cutout: '66%' }}
+        />
+      </ChartCard>
+      <ChartCard title={titles.category}>
+        <Bar data={categoryData} options={axisOptions} />
+      </ChartCard>
+      <ChartCard title={titles.monthly}>
+        <Line data={monthlyData} options={axisOptions} />
+      </ChartCard>
+      <ChartCard title={titles.department}>
+        <Radar data={departmentData} options={radarOptions} />
+      </ChartCard>
+    </div>
+  )
+}
+
+export default DashboardCharts
