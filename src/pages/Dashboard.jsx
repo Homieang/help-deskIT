@@ -137,9 +137,11 @@ function Dashboard() {
         values: priorities.map((priority) => priorityCounts[priority] || 0),
       },
       category: {
-        labels: categories.map((item) =>
-          t(`categories.${item.id.replace('category-', '')}`),
-        ),
+        labels: categories.map((item) => {
+          const key = `categories.${item.id.replace('category-', '')}`
+          const label = t(key)
+          return label === key ? item.name : label
+        }),
         values: categories.map((item) => categoryCounts[item.id] || 0),
       },
       monthly: {
@@ -182,10 +184,11 @@ function Dashboard() {
   ]
 
   const categoryNames = Object.fromEntries(
-    categories.map((item) => [
-      item.id,
-      t(`categories.${item.id.replace('category-', '')}`),
-    ]),
+    categories.map((item) => {
+      const key = `categories.${item.id.replace('category-', '')}`
+      const label = t(key)
+      return [item.id, label === key ? item.name : label]
+    }),
   )
   const userNames = Object.fromEntries(users.map((user) => [user.id, user.name]))
   return (

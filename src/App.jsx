@@ -3,12 +3,18 @@ import { getCurrentUser } from './services/sessionService.js'
 import Authentification from './pages/Authentification.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import DashboardLayout from './components/DashboardLayout.jsx'
+import Categories from './pages/Categories.jsx'
+import CategoryForm from './pages/CategoryForm.jsx'
 import DepartmentDetails from './pages/DepartmentDetails.jsx'
 import DepartmentForm from './pages/DepartmentForm.jsx'
 import Departments from './pages/Departments.jsx'
+import Equipment from './pages/Equipment.jsx'
+import EquipmentForm from './pages/EquipmentForm.jsx'
 import TicketDetails from './pages/TicketDetails.jsx'
 import TicketForm from './pages/TicketForm.jsx'
 import Tickets from './pages/Tickets.jsx'
+import UserForm from './pages/UserForm.jsx'
+import Users from './pages/Users.jsx'
 
 function RequireRole({ allowedRoles, children }) {
   const currentUser = getCurrentUser()
@@ -29,7 +35,7 @@ function App() {
         <Route path="/login" element={<Authentification />} />
         <Route
           element={
-            <RequireRole allowedRoles={['admin', 'employee']}>
+            <RequireRole allowedRoles={['admin', 'agent', 'employee']}>
               <DashboardLayout />
             </RequireRole>
           }
@@ -68,6 +74,78 @@ function App() {
             element={
               <RequireRole allowedRoles={['admin']}>
                 <DepartmentDetails />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <Users />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/users/new"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <UserForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/users/:userId/edit"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <UserForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/equipment"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <Equipment />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/equipment/new"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <EquipmentForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/equipment/:equipmentId/edit"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <EquipmentForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/categories"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <Categories />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/categories/new"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <CategoryForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/categories/:categoryId/edit"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <CategoryForm />
               </RequireRole>
             }
           />

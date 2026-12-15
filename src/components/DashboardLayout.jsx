@@ -72,6 +72,9 @@ function DashboardLayout() {
   const isDashboardActive = location.pathname === '/dashboard'
   const isTicketsActive = location.pathname.startsWith('/tickets')
   const isDepartmentsActive = location.pathname.startsWith('/departments')
+  const isUsersActive = location.pathname.startsWith('/users')
+  const isCategoriesActive = location.pathname.startsWith('/categories')
+  const isEquipmentActive = location.pathname.startsWith('/equipment')
 
   function changeLanguage(nextLanguage) {
     saveLanguagePreference(nextLanguage)
@@ -198,49 +201,54 @@ function DashboardLayout() {
 
             <div className="sidebar-menu-group">
               <span className="sidebar-section-label">{t('management')}</span>
-              <Link
-                aria-label={collapsed ? t('usersLink') : undefined}
-                className="sidebar-link"
-                onClick={closeMobileSidebar}
-                title={collapsed ? t('usersLink') : undefined}
-                to="/dashboard#dashboard-users"
-              >
-                <span aria-hidden="true" className="sidebar-link-icon">♙</span>
-                <span className="sidebar-link-label">{t('usersLink')}</span>
-              </Link>
               {signedInAccount?.role === 'admin' && (
-                <Link
-                  aria-current={isDepartmentsActive ? 'page' : undefined}
-                  aria-label={collapsed ? t('departmentsLink') : undefined}
-                  className={activeClasses(isDepartmentsActive)}
-                  onClick={closeMobileSidebar}
-                  title={collapsed ? t('departmentsLink') : undefined}
-                  to="/departments"
-                >
-                  <span aria-hidden="true" className="sidebar-link-icon">⌂</span>
-                  <span className="sidebar-link-label">{t('departmentsLink')}</span>
-                </Link>
+                <>
+                  <Link
+                    aria-current={isUsersActive ? 'page' : undefined}
+                    aria-label={collapsed ? t('usersLink') : undefined}
+                    className={activeClasses(isUsersActive)}
+                    onClick={closeMobileSidebar}
+                    title={collapsed ? t('usersLink') : undefined}
+                    to="/users"
+                  >
+                    <span aria-hidden="true" className="sidebar-link-icon">♙</span>
+                    <span className="sidebar-link-label">{t('usersLink')}</span>
+                  </Link>
+                  <Link
+                    aria-current={isDepartmentsActive ? 'page' : undefined}
+                    aria-label={collapsed ? t('departmentsLink') : undefined}
+                    className={activeClasses(isDepartmentsActive)}
+                    onClick={closeMobileSidebar}
+                    title={collapsed ? t('departmentsLink') : undefined}
+                    to="/departments"
+                  >
+                    <span aria-hidden="true" className="sidebar-link-icon">⌂</span>
+                    <span className="sidebar-link-label">{t('departmentsLink')}</span>
+                  </Link>
+                  <Link
+                    aria-current={isCategoriesActive ? 'page' : undefined}
+                    aria-label={collapsed ? t('categoriesLink') : undefined}
+                    className={activeClasses(isCategoriesActive)}
+                    onClick={closeMobileSidebar}
+                    title={collapsed ? t('categoriesLink') : undefined}
+                    to="/categories"
+                  >
+                    <span aria-hidden="true" className="sidebar-link-icon">◇</span>
+                    <span className="sidebar-link-label">{t('categoriesLink')}</span>
+                  </Link>
+                  <Link
+                    aria-current={isEquipmentActive ? 'page' : undefined}
+                    aria-label={collapsed ? t('equipmentLink') : undefined}
+                    className={activeClasses(isEquipmentActive)}
+                    onClick={closeMobileSidebar}
+                    title={collapsed ? t('equipmentLink') : undefined}
+                    to="/equipment"
+                  >
+                    <span aria-hidden="true" className="sidebar-link-icon">▣</span>
+                    <span className="sidebar-link-label">{t('equipmentLink')}</span>
+                  </Link>
+                </>
               )}
-              <Link
-                aria-label={collapsed ? t('categoriesLink') : undefined}
-                className="sidebar-link"
-                onClick={closeMobileSidebar}
-                title={collapsed ? t('categoriesLink') : undefined}
-                to="/dashboard#dashboard-categories"
-              >
-                <span aria-hidden="true" className="sidebar-link-icon">◇</span>
-                <span className="sidebar-link-label">{t('categoriesLink')}</span>
-              </Link>
-              <Link
-                aria-label={collapsed ? t('equipmentLink') : undefined}
-                className="sidebar-link"
-                onClick={closeMobileSidebar}
-                title={collapsed ? t('equipmentLink') : undefined}
-                to="/dashboard#dashboard-equipment"
-              >
-                <span aria-hidden="true" className="sidebar-link-icon">▣</span>
-                <span className="sidebar-link-label">{t('equipmentLink')}</span>
-              </Link>
             </div>
 
             <div className="sidebar-menu-group">

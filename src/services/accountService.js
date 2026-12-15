@@ -58,7 +58,13 @@ function createSalt() {
   return bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(16)))
 }
 
-export async function registerAccount({ name, email, password, role }) {
+export async function registerAccount({
+  name,
+  email,
+  password,
+  role,
+  departmentId = '',
+}) {
   const normalizedName = typeof name === 'string' ? name.trim() : ''
   const normalizedEmail =
     typeof email === 'string' ? normalizeEmail(email) : ''
@@ -73,6 +79,16 @@ export async function registerAccount({ name, email, password, role }) {
   const isAdmin = currentSession()?.role === 'admin'
   if (isAdmin && !allowedRoles.includes(role)) {
     throw new Error('role_invalid')
+  }
+  const selectedDepartmentId =
+    isAdmin && typeof departmentId === 'string' ? departmentId.trim() : ''
+  if (
+    selectedDepartmentId &&
+    !getAll('departments').some(
+      (department) => department.id === selectedDepartmentId,
+    )
+  ) {
+    throw new Error('department_invalid')
   }
   const accountRole = isAdmin ? role : 'employee'
   const reservedDemoEmail = demoAccounts.some(
@@ -89,7 +105,7 @@ export async function registerAccount({ name, email, password, role }) {
     name: normalizedName,
     email: normalizedEmail,
     role: accountRole,
-    department: '',
+    departmentId: selectedDepartmentId,
     passwordSalt,
     passwordHash,
   })

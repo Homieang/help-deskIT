@@ -18,7 +18,7 @@ const nextStatuses = {
 
 function requireUser() {
   const user = getCurrentUser()
-  if (!user || !['admin', 'employee'].includes(user.role)) {
+  if (!user || !['admin', 'agent', 'employee'].includes(user.role)) {
     throw new Error('You must be signed in to access tickets.')
   }
   return user
@@ -31,7 +31,7 @@ function requireAdmin(user) {
 }
 
 function hideInternalNotes(ticket, user) {
-  if (user.role !== 'employee') return ticket
+  if (user.role === 'admin') return ticket
   return {
     ...ticket,
     comments: (ticket.comments || []).filter((comment) => !comment.internal),
@@ -157,7 +157,7 @@ export function updateTicket(id, changes) {
     throw new TypeError('Ticket updates must be an object.')
   }
 
-  if (user.role === 'employee' && ticket.status !== 'open') {
+  if (user.role !== 'admin' && ticket.status !== 'open') {
     throw new Error('Only open tickets can be edited by employees.')
   }
 
@@ -225,7 +225,7 @@ export function addTicketComment(id, text, internal = false) {
   const user = requireUser()
   const ticket = getAccessibleTicket(id, user)
   if (typeof text !== 'string') throw new TypeError('Comment must be text.')
-  if (user.role === 'employee' && ticket.status === 'closed') {
+  if (user.role !== 'admin' && ticket.status === 'closed') {
     throw new Error('Closed tickets are read-only for employees.')
   }
   const commentText = text.trim()

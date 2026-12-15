@@ -65,7 +65,7 @@ function TicketDetails() {
   const equipmentNames = Object.fromEntries(
     lookups.equipment.map((item) => [item.id, item.name]),
   )
-  const isEmployeeReadOnly = user.role === 'employee' && ticket?.status === 'closed'
+  const isReadOnly = user.role !== 'admin' && ticket?.status === 'closed'
   const comments = (ticket?.comments || []).filter(
     (comment) => isAdmin || !comment.internal,
   )
@@ -129,7 +129,7 @@ function TicketDetails() {
     )
   }
 
-  const canEdit = isAdmin || (user.role === 'employee' && ticket.status === 'open')
+  const canEdit = isAdmin || (!isAdmin && ticket.status === 'open')
 
   return (
     <TicketPageFrame
@@ -305,7 +305,7 @@ function TicketDetails() {
             </div>
           )}
 
-          {!isEmployeeReadOnly && (
+          {!isReadOnly && (
             <form className="ticket-comment-form" onSubmit={submitComment}>
               <label className="ticket-form-field">
                 <span>{t('addComment')}</span>
@@ -329,7 +329,7 @@ function TicketDetails() {
               <button className="ticket-primary-button" type="submit">{t('sendComment')}</button>
             </form>
           )}
-          {isEmployeeReadOnly && <p className="ticket-muted">{t('editNotAllowed')}</p>}
+          {isReadOnly && <p className="ticket-muted">{t('editNotAllowed')}</p>}
         </section>
       </section>
 

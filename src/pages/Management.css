@@ -1,0 +1,70 @@
+@import './Tickets.css';
+
+.management-workspace {
+  max-width: 1280px;
+}
+
+.management-table th,
+.management-table td {
+  vertical-align: middle;
+}
+
+.management-table .ticket-title-cell strong {
+  max-width: 260px;
+}
+
+.management-status,
+.management-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.management-status-available,
+.management-role-employee {
+  background: #eaf7f0;
+  color: #31875e;
+}
+
+.management-status-assigned,
+.management-role-agent {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.management-status-maintenance {
+  background: #fff6e8;
+  color: #a56a1d;
+}
+
+.management-role-admin {
+  background: #f3edff;
+  color: #7545b5;
+}
+
+.management-delete-warning {
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #fff8e9;
+  color: #93691d !important;
+  line-height: 1.5;
+}
+
+.management-form-card {
+  max-width: 900px;
+}
+
+.management-form-card .ticket-form-field small {
+  color: #9294a4;
+  font-size: 10px;
+}
+
+@media (max-width: 620px) {
+  .management-table {
+    min-width: 700px;
+  }
+}
