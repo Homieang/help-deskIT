@@ -4,11 +4,8 @@ import TicketPageFrame from '../components/TicketPageFrame.jsx'
 import { getAll } from '../services/helpdeskStorage.js'
 import { deleteTicket, getTickets } from '../services/ticketService.js'
 import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Tickets.css'
 
 const ticketStatuses = ['open', 'in_progress', 'resolved', 'closed']
@@ -36,7 +33,7 @@ function isOverdue(ticket) {
 
 function Tickets() {
   const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
   const [scope, setScope] = useState('all')
   const [tickets, setTickets] = useState(() => getTickets('all'))
@@ -54,10 +51,6 @@ function Tickets() {
   const [error, setError] = useState('')
   const t = (key) => translate(language, `tickets.${key}`)
 
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
   const users = useMemo(() => getAll('users'), [])
   const categories = useMemo(() => getAll('categories'), [])
   const departments = useMemo(() => getAll('departments'), [])
@@ -176,9 +169,6 @@ function Tickets() {
       }
       subtitle={t('subtitle')}
       title={t('pageTitle')}
-      user={user}
-      language={language}
-      onLanguageChange={changeLanguage}
     >
       <section className="ticket-workspace">
         {isAdmin && (

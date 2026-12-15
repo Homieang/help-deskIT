@@ -26,57 +26,7 @@ ChartJS.register(
   Tooltip,
 )
 
-const palette = ['#5b55d9', '#26b5c7', '#f4b740', '#f17b72', '#8f78e8', '#64b78a']
-
-const baseOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: 'bottom',
-      labels: {
-        color: '#777b91',
-        boxWidth: 9,
-        boxHeight: 9,
-        usePointStyle: true,
-        pointStyle: 'circle',
-        padding: 18,
-        font: { family: 'Inter, system-ui, sans-serif', size: 10 },
-      },
-    },
-  },
-}
-
-const axisOptions = {
-  ...baseOptions,
-  plugins: { ...baseOptions.plugins, legend: { display: false } },
-  scales: {
-    x: {
-      grid: { display: false },
-      ticks: { color: '#85889a', font: { size: 10 } },
-      border: { display: false },
-    },
-    y: {
-      beginAtZero: true,
-      grid: { color: '#f0f1f6' },
-      ticks: { precision: 0, color: '#85889a', font: { size: 10 } },
-      border: { display: false },
-    },
-  },
-}
-
-const radarOptions = {
-  ...baseOptions,
-  scales: {
-    r: {
-      beginAtZero: true,
-      ticks: { precision: 0, display: false },
-      grid: { color: '#ececf3' },
-      angleLines: { color: '#ececf3' },
-      pointLabels: { color: '#777b91', font: { size: 10 } },
-    },
-  },
-}
+const palette = ['#3478e5', '#20a4c7', '#f0b547', '#e77975', '#6b9ce8', '#43a67a']
 
 function ChartCard({ id, title, children }) {
   return (
@@ -87,7 +37,57 @@ function ChartCard({ id, title, children }) {
   )
 }
 
-function DashboardCharts({ charts, titles, sectionIds, rtl }) {
+function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
+  const textColor = dark ? '#a9bed7' : '#71839a'
+  const gridColor = dark ? '#2b405b' : '#e8eef6'
+  const chartBackground = dark ? '#17263a' : '#ffffff'
+  const baseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: textColor,
+          boxWidth: 9,
+          boxHeight: 9,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 18,
+          font: { family: 'Inter, system-ui, sans-serif', size: 10 },
+        },
+      },
+    },
+  }
+  const axisOptions = {
+    ...baseOptions,
+    plugins: { ...baseOptions.plugins, legend: { display: false } },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: textColor, font: { size: 10 } },
+        border: { display: false },
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: gridColor },
+        ticks: { precision: 0, color: textColor, font: { size: 10 } },
+        border: { display: false },
+      },
+    },
+  }
+  const radarOptions = {
+    ...baseOptions,
+    scales: {
+      r: {
+        beginAtZero: true,
+        ticks: { precision: 0, display: false },
+        grid: { color: gridColor },
+        angleLines: { color: gridColor },
+        pointLabels: { color: textColor, font: { size: 10 } },
+      },
+    },
+  }
   const legendOptions = rtl
     ? {
         ...baseOptions,
@@ -101,8 +101,8 @@ function DashboardCharts({ charts, titles, sectionIds, rtl }) {
     labels: charts.status.labels,
     datasets: [{
       data: charts.status.values,
-      backgroundColor: ['#f3b843', '#5b55d9', '#28b58e', '#a8acbb'],
-      borderColor: '#fff',
+      backgroundColor: ['#f0b547', '#3478e5', '#43a67a', '#8b9bb1'],
+      borderColor: chartBackground,
       borderWidth: 3,
       hoverOffset: 5,
     }],
@@ -111,8 +111,8 @@ function DashboardCharts({ charts, titles, sectionIds, rtl }) {
     labels: charts.priority.labels,
     datasets: [{
       data: charts.priority.values,
-      backgroundColor: ['#e95764', '#f49a54', '#5b8ee4', '#61b78c'],
-      borderColor: '#fff',
+      backgroundColor: ['#e77975', '#f0a256', '#3478e5', '#43a67a'],
+      borderColor: chartBackground,
       borderWidth: 3,
       hoverOffset: 5,
     }],
@@ -130,13 +130,13 @@ function DashboardCharts({ charts, titles, sectionIds, rtl }) {
     labels: charts.monthly.labels,
     datasets: [{
       data: charts.monthly.values,
-      borderColor: '#5b55d9',
-      backgroundColor: 'rgba(91, 85, 217, 0.12)',
+      borderColor: '#3478e5',
+      backgroundColor: dark ? 'rgba(76, 142, 235, 0.22)' : 'rgba(52, 120, 229, 0.12)',
       fill: true,
       tension: 0.35,
       pointRadius: 3,
       pointHoverRadius: 5,
-      pointBackgroundColor: '#5b55d9',
+      pointBackgroundColor: '#3478e5',
     }],
   }
   const departmentData = {
@@ -144,10 +144,10 @@ function DashboardCharts({ charts, titles, sectionIds, rtl }) {
     datasets: [{
       label: titles.department,
       data: charts.department.values,
-      borderColor: '#5b55d9',
-      backgroundColor: 'rgba(91, 85, 217, 0.16)',
-      pointBackgroundColor: '#26b5c7',
-      pointBorderColor: '#fff',
+      borderColor: '#3478e5',
+      backgroundColor: dark ? 'rgba(76, 142, 235, 0.22)' : 'rgba(52, 120, 229, 0.16)',
+      pointBackgroundColor: '#20a4c7',
+      pointBorderColor: chartBackground,
       pointRadius: 3,
     }],
   }

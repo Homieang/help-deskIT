@@ -6,12 +6,8 @@ import {
   deleteDepartment,
   getDepartments,
 } from '../services/departmentService.js'
-import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Departments.css'
 
 const pageSizes = [10, 25, 50]
@@ -23,8 +19,7 @@ function escapeCsv(value) {
 
 function Departments() {
   const location = useLocation()
-  const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const [initialData] = useState(() => {
     try {
       return { departments: getDepartments(), users: getAll('users'), error: '' }
@@ -59,11 +54,6 @@ function Departments() {
       })),
     [departments, users],
   )
-
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
 
   function updateFilter(setter, value) {
     setter(value)
@@ -154,11 +144,8 @@ function Departments() {
           {t('create')}
         </Link>
       }
-      language={language}
-      onLanguageChange={changeLanguage}
       subtitle={t('subtitle')}
       title={t('title')}
-      user={user}
     >
       <section className="ticket-workspace department-workspace">
         {(notice || error) && (

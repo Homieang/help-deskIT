@@ -6,12 +6,8 @@ import {
   deleteDepartment,
   getDepartment,
 } from '../services/departmentService.js'
-import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Departments.css'
 
 function formatDate(value, language) {
@@ -24,8 +20,7 @@ function DepartmentDetails() {
   const { departmentId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const [initialData] = useState(() => {
     try {
       return {
@@ -56,11 +51,6 @@ function DepartmentDetails() {
     { label: t('resolvedTickets'), value: tickets.filter((item) => ['resolved', 'closed'].includes(item.status)).length, tone: 'green' },
   ]
 
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
-
   function removeDepartment() {
     try {
       deleteDepartment(department.id)
@@ -73,10 +63,7 @@ function DepartmentDetails() {
   if (!department) {
     return (
       <TicketPageFrame
-        language={language}
-        onLanguageChange={changeLanguage}
         title={t('detailsTitle')}
-        user={user}
       >
         <div className="ticket-form-error" role="alert">
           <p>{initialData.error}</p>
@@ -100,11 +87,8 @@ function DepartmentDetails() {
           </button>
         </div>
       }
-      language={language}
-      onLanguageChange={changeLanguage}
       subtitle={department.id}
       title={t('detailsTitle')}
-      user={user}
     >
       {(notice || error) && (
         <p className={error ? 'ticket-alert ticket-alert-error' : 'ticket-alert'} role={error ? 'alert' : 'status'}>

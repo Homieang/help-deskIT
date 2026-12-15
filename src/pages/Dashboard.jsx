@@ -1,21 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import DashboardCharts from '../components/DashboardCharts.jsx'
 import KpiCard from '../components/KpiCard.jsx'
-import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
-import { getAll, resetData } from '../services/helpdeskStorage.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
-import './Dashboard.css'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
+import { getAll } from '../services/helpdeskStorage.js'
+import { translate } from '../i18n/translations.js'
 
 const periods = ['day', 'week', 'month', 'year']
 const statuses = ['open', 'in_progress', 'resolved', 'closed']
 const priorities = ['urgent', 'high', 'medium', 'low']
-
 function loadDashboardData() {
   try {
     return {
@@ -38,17 +30,6 @@ function loadDashboardData() {
   }
 }
 
-function readSignedInAccount() {
-  try {
-    const savedAccount =
-      window.localStorage.getItem('helpdesk-it-auth') ||
-      window.sessionStorage.getItem('helpdesk-it-auth')
-    return savedAccount ? JSON.parse(savedAccount) : null
-  } catch {
-    return null
-  }
-}
-
 function getPeriodStart(period) {
   const start = new Date()
   start.setHours(0, 0, 0, 0)
@@ -65,21 +46,12 @@ function getPeriodStart(period) {
 }
 
 function Dashboard() {
-  const navigate = useNavigate()
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language, theme } = useDashboardSettings()
   const [period, setPeriod] = useState('year')
   const [category, setCategory] = useState('all')
-  const [data, setData] = useState(loadDashboardData)
-  const [actionError, setActionError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [profileOpen, setProfileOpen] = useState(false)
-  const [signedInAccount] = useState(readSignedInAccount)
+  const [data] = useState(loadDashboardData)
   const { tickets, users, categories, departments, equipment, error: loadError } = data
   const direction = language === 'ar' ? 'rtl' : 'ltr'
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
   const t = useCallback(
     (key) => translate(language, `dashboard.${key}`),
     [language],
@@ -191,33 +163,6 @@ function Dashboard() {
     [filteredTickets],
   )
 
-  function handleSignOut() {
-    try {
-      window.localStorage.removeItem('helpdesk-it-auth')
-      window.sessionStorage.removeItem('helpdesk-it-auth')
-      navigate('/login')
-    } catch (error) {
-      setActionError(error.message)
-    }
-  }
-
-  function handleResetData() {
-    if (!window.confirm(t('confirmReset'))) return
-
-    try {
-      resetData()
-      const refreshedData = loadDashboardData()
-      setData(refreshedData)
-      setPeriod('year')
-      setCategory('all')
-      setActionError(refreshedData.error)
-      setNotice(refreshedData.error ? '' : t('resetComplete'))
-    } catch (error) {
-      setActionError(error.message)
-      setNotice('')
-    }
-  }
-
   const cards = [
     { id: 'dashboard-tickets', icon: '#', label: t('stats.tickets'), value: stats.totalTickets, tone: 'violet' },
     { icon: '◷', label: t('stats.open'), value: stats.openTickets, tone: 'blue' },
@@ -243,110 +188,15 @@ function Dashboard() {
     ]),
   )
   const userNames = Object.fromEntries(users.map((user) => [user.id, user.name]))
-  const signedInUser = users.find(
-    (user) =>
-      user.id === signedInAccount?.userId ||
-      user.email === signedInAccount?.email,
-  )
-  const profileDepartment = departments.find(
-    (department) => department.id === signedInUser?.departmentId,
-  )
-  const profileName = signedInAccount?.email?.split('@')[0] || t('guest')
-  const profileRole = signedInAccount?.role
-    ? translate(language, signedInAccount.role)
-    : t('guest')
-
   return (
-    <main className="dashboard-layout" dir={direction} lang={language}>
-      <aside className="dashboard-sidebar">
-        <Brand to="/dashboard" />
-        <nav className="sidebar-nav" aria-label={t('title')}>
-          <div className="sidebar-menu-group">
-            <span className="sidebar-section-label">{t('navSection')}</span>
-            <Link
-              className="sidebar-link sidebar-link-active"
-              to="/dashboard#dashboard-top"
-            >
-              <span className="sidebar-link-icon" aria-hidden="true">▦</span>
-              <span>{t('dashboardLink')}</span>
-            </Link>
-            <Link className="sidebar-link" to="/tickets">
-              <span className="sidebar-link-icon" aria-hidden="true">◷</span>
-              <span>{t('ticketsLink')}</span>
-            </Link>
-          </div>
-          <div className="sidebar-menu-group">
-            <span className="sidebar-section-label">{t('management')}</span>
-            <a className="sidebar-link" href="#dashboard-users">
-              <span className="sidebar-link-icon" aria-hidden="true">♙</span>
-              <span>{t('usersLink')}</span>
-            </a>
-            {signedInAccount?.role === 'admin' && (
-              <Link className="sidebar-link" to="/departments">
-                <span className="sidebar-link-icon" aria-hidden="true">⌂</span>
-                <span>{t('departmentsLink')}</span>
-              </Link>
-            )}
-            <a className="sidebar-link" href="#dashboard-categories">
-              <span className="sidebar-link-icon" aria-hidden="true">◇</span>
-              <span>{t('categoriesLink')}</span>
-            </a>
-            <a className="sidebar-link" href="#dashboard-equipment">
-              <span className="sidebar-link-icon" aria-hidden="true">▣</span>
-              <span>{t('equipmentLink')}</span>
-            </a>
-          </div>
-          <div className="sidebar-menu-group">
-            <span className="sidebar-section-label">{t('settings')}</span>
-            <button
-              className="sidebar-link sidebar-action"
-              onClick={handleResetData}
-              type="button"
-            >
-              <span className="sidebar-link-icon" aria-hidden="true">↻</span>
-              <span>{t('resetData')}</span>
-            </button>
-            <button
-              aria-haspopup="dialog"
-              className="sidebar-link sidebar-action"
-              onClick={() => setProfileOpen(true)}
-              type="button"
-            >
-              <span className="sidebar-link-icon" aria-hidden="true">◉</span>
-              <span>{t('profile')}</span>
-            </button>
-          </div>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <span className="user-avatar">
-              {(signedInAccount?.email?.[0] || 'G').toUpperCase()}
-            </span>
-            <span className="sidebar-user-copy">
-              <strong>{signedInAccount?.email || t('guest')}</strong>
-              <small>{profileRole}</small>
-            </span>
-          </div>
-          <button className="sidebar-signout" onClick={handleSignOut} type="button">
-            <span aria-hidden="true">↪</span>
-            {t('signOut')}
-          </button>
+    <div className="dashboard-home" id="dashboard-top">
+      <header className="dashboard-header">
+        <div>
+          <p className="dashboard-greeting">{t('greeting')}</p>
+          <h1>{t('title')}</h1>
+          <p className="dashboard-subtitle">{t('subtitle')}</p>
         </div>
-      </aside>
-
-      <div className="dashboard-main" id="dashboard-top">
-        <header className="dashboard-header">
-          <div>
-            <p className="dashboard-greeting">{t('greeting')}, {profileName}</p>
-            <h1>{t('title')}</h1>
-            <p className="dashboard-subtitle">{t('subtitle')}</p>
-          </div>
-          <LanguageSwitcher
-            language={language}
-            onChange={changeLanguage}
-          />
-        </header>
-
+      </header>
         <section className="dashboard-filters" aria-label={t('title')}>
           <label>
             <span>{t('periodLabel')}</span>
@@ -377,14 +227,9 @@ function Dashboard() {
           </label>
         </section>
 
-        {(loadError || actionError) && (
+        {loadError && (
           <p className="dashboard-error" role="alert">
-            {t('loadingError')} {loadError || actionError}
-          </p>
-        )}
-        {notice && (
-          <p className="dashboard-notice" role="status">
-            {notice}
+            {t('loadingError')} {loadError}
           </p>
         )}
 
@@ -396,6 +241,7 @@ function Dashboard() {
 
         <DashboardCharts
           charts={chartData}
+          dark={theme === 'dark'}
           rtl={direction === 'rtl'}
           sectionIds={{
             categories: 'dashboard-categories',
@@ -458,48 +304,7 @@ function Dashboard() {
             </div>
           )}
         </section>
-      </div>
-      {profileOpen && (
-        <div className="profile-overlay">
-          <section
-            aria-labelledby="profile-dialog-title"
-            aria-modal="true"
-            className="profile-dialog"
-            role="dialog"
-          >
-            <button
-              aria-label={t('close')}
-              className="profile-close"
-              onClick={() => setProfileOpen(false)}
-              type="button"
-            >
-              ×
-            </button>
-            <span className="profile-dialog-avatar">
-              {(signedInAccount?.email?.[0] || 'G').toUpperCase()}
-            </span>
-            <h2 id="profile-dialog-title">{t('profileTitle')}</h2>
-            <p className="profile-name">{profileName}</p>
-            <dl className="profile-details">
-              <div>
-                <dt>{t('emailLabel')}</dt>
-                <dd>{signedInAccount?.email || t('guest')}</dd>
-              </div>
-              <div>
-                <dt>{t('roleLabel')}</dt>
-                <dd>{profileRole}</dd>
-              </div>
-              {profileDepartment && (
-                <div>
-                  <dt>{translate(language, 'departments.profileDepartment')}</dt>
-                  <dd>{profileDepartment.name}</dd>
-                </div>
-              )}
-            </dl>
-          </section>
-        </div>
-      )}
-    </main>
+    </div>
   )
 }
 

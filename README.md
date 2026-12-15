@@ -43,7 +43,11 @@ ticket metrics, five charts, and a recent-ticket list. Sign in with either demo
 account to navigate there. Dashboard text and labels support English, French,
 and Arabic. Its sidebar links to dashboard sections and groups them under
 Workspace, Management, and Settings. Profile opens the current demo account,
-and Reset data asks for confirmation before restoring sample data.
+and Reset data asks for confirmation before restoring sample data. Dashboard,
+ticket, and department routes share the same app shell, so navigating between
+them swaps content without reloading the page. The sidebar collapses on desktop
+and slides in as a drawer on mobile. The light/dark theme preference is saved
+under `helpdesk-it-theme`.
 
 ## Ticket workflow
 

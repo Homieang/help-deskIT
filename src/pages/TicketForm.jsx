@@ -8,11 +8,8 @@ import {
   updateTicket,
 } from '../services/ticketService.js'
 import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Tickets.css'
 
 const priorities = ['low', 'medium', 'high', 'urgent']
@@ -32,7 +29,7 @@ function TicketForm() {
   const isEditing = Boolean(ticketId)
   const navigate = useNavigate()
   const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
   const [lookups] = useState(loadLookups)
   const [initialTicket] = useState(() => {
@@ -83,11 +80,6 @@ function TicketForm() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const t = (key) => translate(language, `tickets.${key}`)
-
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
 
   function updateField(event) {
     const { name, value } = event.target
@@ -168,10 +160,7 @@ function TicketForm() {
   if (isEditing && !initialTicket.ticket) {
     return (
       <TicketPageFrame
-        language={language}
-        onLanguageChange={changeLanguage}
         title={pageTitle}
-        user={user}
       >
         <div className="ticket-form-error" role="alert">
           <p>{initialTicket.error || t('notFound')}</p>
@@ -190,9 +179,6 @@ function TicketForm() {
       }
       subtitle={isEditing ? initialTicket.ticket.id : t('subtitle')}
       title={pageTitle}
-      user={user}
-      language={language}
-      onLanguageChange={changeLanguage}
     >
       <form className="ticket-form-card" onSubmit={handleSubmit}>
         {formError && <p className="ticket-alert ticket-alert-error" role="alert">{formError}</p>}

@@ -8,20 +8,15 @@ import {
   getDepartment,
   updateDepartment,
 } from '../services/departmentService.js'
-import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Departments.css'
 
 function DepartmentForm() {
   const { departmentId } = useParams()
   const isEditing = Boolean(departmentId)
   const navigate = useNavigate()
-  const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const [initialData] = useState(() => {
     try {
       return {
@@ -46,11 +41,6 @@ function DepartmentForm() {
   const t = (key) => translate(language, `departments.${key}`)
   const pageTitle = isEditing ? t('editTitle') : t('createTitle')
 
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
-
   function updateField(event) {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
@@ -74,10 +64,7 @@ function DepartmentForm() {
   if (isEditing && !initialData.department) {
     return (
       <TicketPageFrame
-        language={language}
-        onLanguageChange={changeLanguage}
         title={pageTitle}
-        user={user}
       >
         <div className="ticket-form-error" role="alert">
           <p>{initialData.error}</p>
@@ -90,11 +77,8 @@ function DepartmentForm() {
   return (
     <TicketPageFrame
       action={<Link className="ticket-secondary-button" to="/departments">{t('back')}</Link>}
-      language={language}
-      onLanguageChange={changeLanguage}
       subtitle={isEditing ? initialData.department.id : t('subtitle')}
       title={pageTitle}
-      user={user}
     >
       <form className="ticket-form-card department-form-card" onSubmit={submitForm}>
         {formError && <p className="ticket-alert ticket-alert-error" role="alert">{formError}</p>}

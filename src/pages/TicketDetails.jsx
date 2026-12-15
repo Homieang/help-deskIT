@@ -4,11 +4,8 @@ import TicketPageFrame from '../components/TicketPageFrame.jsx'
 import { deleteTicket, getTicket, updateTicket, addTicketComment } from '../services/ticketService.js'
 import { getAll } from '../services/helpdeskStorage.js'
 import { getCurrentUser } from '../services/sessionService.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translate,
-} from '../i18n/translations.js'
+import { translate } from '../i18n/translations.js'
+import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import './Tickets.css'
 
 const priorities = ['low', 'medium', 'high', 'urgent']
@@ -30,7 +27,7 @@ function TicketDetails() {
   const location = useLocation()
   const navigate = useNavigate()
   const [user] = useState(getCurrentUser)
-  const [language, setLanguage] = useState(getLanguagePreference)
+  const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
   const [initialTicket] = useState(() => {
     try {
@@ -58,10 +55,6 @@ function TicketDetails() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const t = (key) => translate(language, `tickets.${key}`)
 
-  function changeLanguage(nextLanguage) {
-    saveLanguagePreference(nextLanguage)
-    setLanguage(nextLanguage)
-  }
   const userNames = Object.fromEntries(lookups.users.map((item) => [item.id, item.name]))
   const categoryNames = Object.fromEntries(
     lookups.categories.map((item) => [item.id, item.name]),
@@ -126,10 +119,7 @@ function TicketDetails() {
   if (!ticket) {
     return (
       <TicketPageFrame
-        language={language}
-        onLanguageChange={changeLanguage}
         title={t('detailsTitle')}
-        user={user}
       >
         <div className="ticket-form-error" role="alert">
           <p>{initialTicket.error || t('notFound')}</p>
@@ -171,9 +161,6 @@ function TicketDetails() {
       }
       subtitle={ticket.id}
       title={t('detailsTitle')}
-      user={user}
-      language={language}
-      onLanguageChange={changeLanguage}
     >
       {(notice || error) && (
         <p className={error ? 'ticket-alert ticket-alert-error' : 'ticket-alert'} role={error ? 'alert' : 'status'}>

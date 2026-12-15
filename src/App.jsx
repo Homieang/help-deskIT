@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getCurrentUser } from './services/sessionService.js'
 import Authentification from './pages/Authentification.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import DashboardLayout from './components/DashboardLayout.jsx'
 import DepartmentDetails from './pages/DepartmentDetails.jsx'
 import DepartmentForm from './pages/DepartmentForm.jsx'
 import Departments from './pages/Departments.jsx'
@@ -27,77 +28,50 @@ function App() {
         <Route path="/" element={<Authentification />} />
         <Route path="/login" element={<Authentification />} />
         <Route
-          path="/dashboard"
           element={
             <RequireRole allowedRoles={['admin', 'employee']}>
-              <Dashboard />
+              <DashboardLayout />
             </RequireRole>
           }
-        />
-        <Route
-          path="/tickets"
-          element={
-            <RequireRole allowedRoles={['admin', 'employee']}>
-              <Tickets />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/tickets/new"
-          element={
-            <RequireRole allowedRoles={['admin', 'employee']}>
-              <TicketForm />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/tickets/:ticketId/edit"
-          element={
-            <RequireRole allowedRoles={['admin', 'employee']}>
-              <TicketForm />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/tickets/:ticketId"
-          element={
-            <RequireRole allowedRoles={['admin', 'employee']}>
-              <TicketDetails />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/departments"
-          element={
-            <RequireRole allowedRoles={['admin']}>
-              <Departments />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/departments/new"
-          element={
-            <RequireRole allowedRoles={['admin']}>
-              <DepartmentForm />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/departments/:departmentId/edit"
-          element={
-            <RequireRole allowedRoles={['admin']}>
-              <DepartmentForm />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/departments/:departmentId"
-          element={
-            <RequireRole allowedRoles={['admin']}>
-              <DepartmentDetails />
-            </RequireRole>
-          }
-        />
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/tickets" element={<Tickets />} />
+          <Route path="/tickets/new" element={<TicketForm />} />
+          <Route path="/tickets/:ticketId/edit" element={<TicketForm />} />
+          <Route path="/tickets/:ticketId" element={<TicketDetails />} />
+          <Route
+            path="/departments"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <Departments />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/departments/new"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <DepartmentForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/departments/:departmentId/edit"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <DepartmentForm />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/departments/:departmentId"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <DepartmentDetails />
+              </RequireRole>
+            }
+          />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
