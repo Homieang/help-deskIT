@@ -91,7 +91,8 @@
   color: #e45868;
 }
 
-.field-group input {
+.field-group input,
+.field-group select {
   width: 100%;
   height: 46px;
   padding-inline: 14px;
@@ -108,13 +109,38 @@
   color: #a4a6b4;
 }
 
-.field-group input:focus {
+.field-group input:focus,
+.field-group select:focus {
   border-color: #7771ed;
   box-shadow: 0 0 0 3px rgb(79 70 229 / 10%);
 }
 
-.field-group input[aria-invalid='true'] {
+.field-group input[aria-invalid='true'],
+.field-group select[aria-invalid='true'] {
   border-color: #df5968;
+}
+
+.field-group select {
+  appearance: none;
+  padding-inline: 14px;
+  background-image: linear-gradient(45deg, transparent 50%, #888a9d 50%), linear-gradient(135deg, #888a9d 50%, transparent 50%);
+  background-position: calc(100% - 17px) 20px, calc(100% - 12px) 20px;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  color: #34364c;
+  font-size: 12px;
+}
+
+.field-hint {
+  display: block;
+  margin-block-start: 7px;
+  color: #85879a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.default-role-hint {
+  margin: -1px 0 15px;
 }
 
 .password-wrap {
@@ -203,6 +229,17 @@
 .sign-out-button:hover {
   color: #4338ca;
   text-decoration: underline;
+}
+
+.account-mode-switch {
+  margin-block: 15px 0;
+  color: #85879a;
+  font-size: 11px;
+  text-align: center;
+}
+
+.account-mode-switch .text-link {
+  font-size: inherit;
 }
 
 .submit-button {

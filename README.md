@@ -23,6 +23,15 @@ saved in `localStorage` under `helpdesk-it-auth`. Otherwise, it is saved in
 contains the user ID, account email, role, and sign-in timestamp; passwords are
 never stored. Clear the key to remove a remembered sign-in. The selected interface
 language is stored separately under `helpdesk-language`.
+contains the account ID, email, role, and sign-in timestamp; passwords are not
+stored in the sign-in session. Clear the key to remove a remembered sign-in.
+
+Users can create an account from the sign-in page. Public registrations always
+receive the `employee` role. An administrator who is already signed in can
+choose `employee`, `agent`, or `admin` when creating an account. New account
+passwords are stored with a random salt and PBKDF2 hash in the local user record.
+This is a browser-only demo: client-side role checks and local credentials are
+not production authentication or authorization.
 
 The page supports English, French, and Arabic, including right-to-left layout
 for Arabic. The artwork is CSS-only.
