@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Authentification.css'
+import { authenticateAccount, registerAccount } from '../services/accountService.js'
 import { demoAccounts } from '../data/demoAccounts.js'
 import { translations } from '../i18n/translations.js'
 import Brand from '../components/Brand.jsx'
@@ -18,7 +19,7 @@ function readSavedAccount() {
     const account = JSON.parse(savedValue)
     if (
       typeof account.email === 'string' &&
-      (account.role === 'admin' || account.role === 'user')
+      ['admin', 'user', 'employee', 'agent'].includes(account.role)
     ) {
       return { account, storageError: false }
     }
@@ -33,8 +34,12 @@ function Authentification() {
   const navigate = useNavigate()
   const [savedAccount] = useState(readSavedAccount)
   const [language, setLanguage] = useState('en')
+  const [isRegistering, setIsRegistering] = useState(false)
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [registrationRole, setRegistrationRole] = useState('employee')
   const [remember, setRemember] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
@@ -60,7 +65,13 @@ function Authentification() {
     setMessage(null)
   }
 
-  function handleSubmit(event) {
+  function toggleRegistration() {
+    setIsRegistering((current) => !current)
+    setErrors({})
+    setMessage(null)
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const nextErrors = {}
@@ -81,20 +92,21 @@ function Authentification() {
 
     if (Object.keys(nextErrors).length > 0) return
 
-    const account = demoAccounts.find(
-      (demoAccount) =>
-        demoAccount.email === normalizedEmail && demoAccount.password === password,
-    )
-
-    if (!account) {
-      setMessage({ type: 'error', text: text.credentialsInvalid })
+    let user
+    try {
+      user = await authenticateAccount(normalizedEmail, password)
+    } catch (error) {
+      const errorText =
+        error.message === 'password_encryption_unavailable'
+          ? text.encryptionUnavailable
+          : text.authServiceError
+      setMessage({ type: 'error', text: errorText })
       return
     }
 
-    const user = {
-      email: account.email,
-      role: account.role,
-      signedInAt: new Date().toISOString(),
+    if (!user) {
+      setMessage({ type: 'error', text: text.credentialsInvalid })
+      return
     }
 
     try {
@@ -107,6 +119,53 @@ function Authentification() {
       navigate('/dashboard')
     } catch {
       setMessage({ type: 'error', text: text.storageError })
+    }
+  }
+
+  async function handleRegistration(event) {
+    event.preventDefault()
+
+    const nextErrors = {}
+    if (fullName.trim().length < 2) nextErrors.fullName = text.nameRequired
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) {
+      nextErrors.email = text.emailRequired
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      nextErrors.email = text.emailInvalid
+    }
+    if (password.length < 8) nextErrors.password = text.passwordTooShort
+    if (confirmPassword !== password) {
+      nextErrors.confirmPassword = text.passwordMismatch
+    }
+    setErrors(nextErrors)
+    setMessage(null)
+    if (Object.keys(nextErrors).length > 0) return
+
+    try {
+      const account = await registerAccount({
+        name: fullName,
+        email: normalizedEmail,
+        password,
+        role: registrationRole,
+      })
+      setEmail(account.email)
+      setPassword('')
+      setConfirmPassword('')
+      setIsRegistering(false)
+      setMessage({ type: 'success', text: text.accountCreated })
+    } catch (error) {
+      const messageKey = {
+        email_exists: 'emailExists',
+        email_invalid: 'emailInvalid',
+        name_invalid: 'nameRequired',
+        password_too_short: 'passwordTooShort',
+        role_invalid: 'roleInvalid',
+        password_encryption_unavailable: 'encryptionUnavailable',
+      }[error.message]
+      setMessage({
+        type: 'error',
+        text: messageKey ? text[messageKey] : text.registrationFailed,
+      })
     }
   }
 
@@ -136,11 +195,40 @@ function Authentification() {
           <div className="form-content">
             <div className="heading-block">
               <span className="eyebrow">HELPDESK IT</span>
-              <h1 id="login-title">{text.welcome}</h1>
-              <p>{text.subtitle}</p>
+              <h1 id="login-title">
+                {isRegistering ? text.createAccountHeading : text.welcome}
+              </h1>
+              <p>{isRegistering ? text.createAccountSubtitle : text.subtitle}</p>
             </div>
 
-            <form className="login-form" noValidate onSubmit={handleSubmit}>
+            <form
+              className="login-form"
+              noValidate
+              onSubmit={isRegistering ? handleRegistration : handleSubmit}
+            >
+              {isRegistering && (
+                <div className="field-group">
+                  <label htmlFor="full-name">
+                    {text.fullName}<span className="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    autoComplete="name"
+                    aria-describedby={errors.fullName ? 'name-error' : undefined}
+                    aria-invalid={Boolean(errors.fullName)}
+                    id="full-name"
+                    maxLength="100"
+                    name="fullName"
+                    onChange={(event) => setFullName(event.target.value)}
+                    placeholder={text.fullNamePlaceholder}
+                    required
+                    value={fullName}
+                  />
+                  <span className="field-error" id="name-error" role="alert">
+                    {errors.fullName || ''}
+                  </span>
+                </div>
+              )}
+
               <div className="field-group">
                 <label htmlFor="email">
                   {text.email}<span className="required-mark" aria-hidden="true">*</span>
@@ -167,7 +255,8 @@ function Authentification() {
                 </label>
                 <div className="password-wrap">
                   <input
-                    autoComplete="current-password"
+                    autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                    minLength={isRegistering ? 8 : undefined}
                     aria-describedby={errors.password ? 'password-error' : undefined}
                     aria-invalid={Boolean(errors.password)}
                     id="password"
@@ -201,26 +290,79 @@ function Authentification() {
                 </span>
               </div>
 
-              <div className="form-options">
-                <label className="remember-option" htmlFor="remember">
+              {isRegistering && (
+                <div className="field-group">
+                  <label htmlFor="confirm-password">
+                    {text.confirmPassword}<span className="required-mark" aria-hidden="true">*</span>
+                  </label>
                   <input
-                    checked={remember}
-                    id="remember"
-                    onChange={(event) => setRemember(event.target.checked)}
-                    type="checkbox"
+                    autoComplete="new-password"
+                    aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
+                    aria-invalid={Boolean(errors.confirmPassword)}
+                    id="confirm-password"
+                    name="confirmPassword"
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    placeholder={text.confirmPasswordPlaceholder}
+                    required
+                    type="password"
+                    value={confirmPassword}
                   />
-                  <span>{text.remember}</span>
-                </label>
-                <button
-                  className="text-link"
-                  onClick={() => setMessage({ type: 'info', text: text.resetNotice })}
-                  type="button"
-                >
-                  {text.forgot}
-                </button>
-              </div>
+                  <span className="field-error" id="confirm-password-error" role="alert">
+                    {errors.confirmPassword || ''}
+                  </span>
+                </div>
+              )}
 
-              <button className="submit-button" type="submit">{text.login}</button>
+              {isRegistering && signedInAccount?.role === 'admin' && (
+                <div className="field-group">
+                  <label htmlFor="account-role">{text.role}</label>
+                  <select
+                    id="account-role"
+                    onChange={(event) => setRegistrationRole(event.target.value)}
+                    value={registrationRole}
+                  >
+                    <option value="employee">{text.roleEmployee}</option>
+                    <option value="agent">{text.roleAgent}</option>
+                    <option value="admin">{text.roleAdmin}</option>
+                  </select>
+                  <span className="field-hint">{text.adminRoleHint}</span>
+                </div>
+              )}
+              {isRegistering && signedInAccount?.role !== 'admin' && (
+                <p className="field-hint default-role-hint">{text.defaultEmployeeHint}</p>
+              )}
+
+              {!isRegistering && (
+                <div className="form-options">
+                  <label className="remember-option" htmlFor="remember">
+                    <input
+                      checked={remember}
+                      id="remember"
+                      onChange={(event) => setRemember(event.target.checked)}
+                      type="checkbox"
+                    />
+                    <span>{text.remember}</span>
+                  </label>
+                  <button
+                    className="text-link"
+                    onClick={() => setMessage({ type: 'info', text: text.resetNotice })}
+                    type="button"
+                  >
+                    {text.forgot}
+                  </button>
+                </div>
+              )}
+
+              <button className="submit-button" type="submit">
+                {isRegistering ? text.createAccountAction : text.login}
+              </button>
+              <p className="account-mode-switch">
+                {isRegistering ? text.alreadyAccount : text.noAccount}
+                {' '}
+                <button className="text-link" onClick={toggleRegistration} type="button">
+                  {isRegistering ? text.signInLink : text.signUpLink}
+                </button>
+              </p>
               <div aria-live="polite" className={`form-message ${message ? `message-${message.type}` : ''}`}>
                 {message?.text || ''}
                 {signedInAccount && message?.type === 'success' && (
@@ -231,6 +373,7 @@ function Authentification() {
               </div>
             </form>
 
+            {!isRegistering && (
             <aside className="demo-card" aria-label={text.demoTitle}>
               <div className="demo-card-heading">
                 <span className="demo-icon" aria-hidden="true">i</span>
@@ -242,13 +385,14 @@ function Authentification() {
               <div className="demo-accounts">
                 {demoAccounts.map((account) => (
                   <div className="demo-account" key={account.role}>
-                    <span className="demo-role">{text[account.role]}</span>
+                    <span className="demo-role">{text[account.label]}</span>
                     <code>{account.email}</code>
                     <code>{account.password}</code>
                   </div>
                 ))}
               </div>
             </aside>
+            )}
           </div>
 
           <footer className="form-footer">
