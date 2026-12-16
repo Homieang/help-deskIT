@@ -27,7 +27,7 @@ function RequireRole({ allowedRoles, children }) {
   return children
 }
 
-function App() {
+function App() { 
   return (
     <BrowserRouter>
       <Routes>

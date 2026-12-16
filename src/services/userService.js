@@ -76,7 +76,7 @@ export async function createUser(fields) {
     ...normalized,
     password: fields.password,
   })
-}
+} 
 
 export function updateUser(id, fields) {
   requireAdmin()
