@@ -1,17 +1,57 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import './Authentification.css'
-import { authenticateAccount, registerAccount } from '../services/accountService.js'
-import { demoAccounts } from '../data/demoAccounts.js'
-import {
-  getLanguagePreference,
-  saveLanguagePreference,
-  translations,
-} from '../i18n/translations.js'
 import Brand from '../components/Brand.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
+import { demoAccounts } from '../data/demoAccounts.js'
+import { saveLanguagePreference, translations } from '../i18n/translations.js'
+import { authenticateAccount, registerAccount } from '../services/accountService.js'
+import './Authentification.css'
 
 const AUTH_STORAGE_KEY = 'helpdesk-it-auth'
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const REGISTRATION_ERROR_KEYS = {
+  email_exists: 'emailExists',
+  email_invalid: 'emailInvalid',
+  name_invalid: 'nameRequired',
+  password_too_short: 'passwordTooShort',
+  role_invalid: 'roleInvalid',
+  password_encryption_unavailable: 'encryptionUnavailable',
+}
+
+function normalizeEmail(email) {
+  return email.trim().toLowerCase()
+}
+
+function validateEmail(email, text) {
+  if (!email) return text.emailRequired
+  if (!EMAIL_PATTERN.test(email)) return text.emailInvalid
+  return ''
+}
+
+function validateLogin(email, password, text) {
+  const errors = {}
+  const emailError = validateEmail(normalizeEmail(email), text)
+
+  if (emailError) errors.email = emailError
+  if (!password) errors.password = text.passwordRequired
+
+  return errors
+}
+
+function validateRegistration({ fullName, email, password, confirmPassword }, text) {
+  const errors = {}
+  const normalizedEmail = normalizeEmail(email)
+  const emailError = validateEmail(normalizedEmail, text)
+
+  if (fullName.trim().length < 2) errors.fullName = text.nameRequired
+  if (emailError) errors.email = emailError
+  if (password.length < 8) errors.password = text.passwordTooShort
+  if (confirmPassword !== password) {
+    errors.confirmPassword = text.passwordMismatch
+  }
+
+  return errors
+}
 
 function readSavedAccount() {
   try {
@@ -78,25 +118,13 @@ function Authentification() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-
-    const nextErrors = {}
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (!normalizedEmail) {
-      nextErrors.email = text.emailRequired
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      nextErrors.email = text.emailInvalid
-    }
-
-    if (!password) {
-      nextErrors.password = text.passwordRequired
-    }
-
+    const nextErrors = validateLogin(email, password, text)
     setErrors(nextErrors)
     setMessage(null)
 
     if (Object.keys(nextErrors).length > 0) return
 
+    const normalizedEmail = normalizeEmail(email)
     let user
     try {
       user = await authenticateAccount(normalizedEmail, password)
@@ -129,19 +157,10 @@ function Authentification() {
 
   async function handleRegistration(event) {
     event.preventDefault()
-
-    const nextErrors = {}
-    if (fullName.trim().length < 2) nextErrors.fullName = text.nameRequired
-    const normalizedEmail = email.trim().toLowerCase()
-    if (!normalizedEmail) {
-      nextErrors.email = text.emailRequired
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      nextErrors.email = text.emailInvalid
-    }
-    if (password.length < 8) nextErrors.password = text.passwordTooShort
-    if (confirmPassword !== password) {
-      nextErrors.confirmPassword = text.passwordMismatch
-    }
+    const nextErrors = validateRegistration(
+      { fullName, email, password, confirmPassword },
+      text,
+    )
     setErrors(nextErrors)
     setMessage(null)
     if (Object.keys(nextErrors).length > 0) return
@@ -149,7 +168,7 @@ function Authentification() {
     try {
       const account = await registerAccount({
         name: fullName,
-        email: normalizedEmail,
+        email: normalizeEmail(email),
         password,
         role: registrationRole,
       })
@@ -159,14 +178,7 @@ function Authentification() {
       setIsRegistering(false)
       setMessage({ type: 'success', text: text.accountCreated })
     } catch (error) {
-      const messageKey = {
-        email_exists: 'emailExists',
-        email_invalid: 'emailInvalid',
-        name_invalid: 'nameRequired',
-        password_too_short: 'passwordTooShort',
-        role_invalid: 'roleInvalid',
-        password_encryption_unavailable: 'encryptionUnavailable',
-      }[error.message]
+      const messageKey = REGISTRATION_ERROR_KEYS[error.message]
       setMessage({
         type: 'error',
         text: messageKey ? text[messageKey] : text.registrationFailed,
@@ -214,7 +226,8 @@ function Authentification() {
               {isRegistering && (
                 <div className="field-group">
                   <label htmlFor="full-name">
-                    {text.fullName}<span className="required-mark" aria-hidden="true">*</span>
+                    {text.fullName}
+                    <span className="required-mark" aria-hidden="true">*</span>
                   </label>
                   <input
                     autoComplete="name"
@@ -236,7 +249,8 @@ function Authentification() {
 
               <div className="field-group">
                 <label htmlFor="email">
-                  {text.email}<span className="required-mark" aria-hidden="true">*</span>
+                  {text.email}
+                  <span className="required-mark" aria-hidden="true">*</span>
                 </label>
                 <input
                   autoComplete="email"
@@ -256,7 +270,8 @@ function Authentification() {
 
               <div className="field-group">
                 <label htmlFor="password">
-                  {text.password}<span className="required-mark" aria-hidden="true">*</span>
+                  {text.password}
+                  <span className="required-mark" aria-hidden="true">*</span>
                 </label>
                 <div className="password-wrap">
                   <input
@@ -298,7 +313,8 @@ function Authentification() {
               {isRegistering && (
                 <div className="field-group">
                   <label htmlFor="confirm-password">
-                    {text.confirmPassword}<span className="required-mark" aria-hidden="true">*</span>
+                    {text.confirmPassword}
+                    <span className="required-mark" aria-hidden="true">*</span>
                   </label>
                   <input
                     autoComplete="new-password"
@@ -368,7 +384,10 @@ function Authentification() {
                   {isRegistering ? text.signInLink : text.signUpLink}
                 </button>
               </p>
-              <div aria-live="polite" className={`form-message ${message ? `message-${message.type}` : ''}`}>
+              <div
+                aria-live="polite"
+                className={`form-message ${message ? `message-${message.type}` : ''}`}
+              >
                 {message?.text || ''}
                 {signedInAccount && message?.type === 'success' && (
                   <button className="sign-out-button" onClick={handleSignOut} type="button">
@@ -379,24 +398,24 @@ function Authentification() {
             </form>
 
             {!isRegistering && (
-            <aside className="demo-card" aria-label={text.demoTitle}>
-              <div className="demo-card-heading">
-                <span className="demo-icon" aria-hidden="true">i</span>
-                <div>
-                  <h2>{text.demoTitle}</h2>
-                  <p>{text.demoHint}</p>
-                </div>
-              </div>
-              <div className="demo-accounts">
-                {demoAccounts.map((account) => (
-                  <div className="demo-account" key={account.role}>
-                    <span className="demo-role">{text[account.label]}</span>
-                    <code>{account.email}</code>
-                    <code>{account.password}</code>
+              <aside className="demo-card" aria-label={text.demoTitle}>
+                <div className="demo-card-heading">
+                  <span className="demo-icon" aria-hidden="true">i</span>
+                  <div>
+                    <h2>{text.demoTitle}</h2>
+                    <p>{text.demoHint}</p>
                   </div>
-                ))}
-              </div>
-            </aside>
+                </div>
+                <div className="demo-accounts">
+                  {demoAccounts.map((account) => (
+                    <div className="demo-account" key={account.role}>
+                      <span className="demo-role">{text[account.label]}</span>
+                      <code>{account.email}</code>
+                      <code>{account.password}</code>
+                    </div>
+                  ))}
+                </div>
+              </aside>
             )}
           </div>
 
