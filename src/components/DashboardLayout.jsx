@@ -168,7 +168,7 @@ function DashboardLayout() {
               onClick={closeMobileSidebar}
               type="button"
             >
-              ×
+              
             </button>
           </div>
 
