@@ -3,6 +3,8 @@ import DashboardCharts from '../components/DashboardCharts.jsx'
 import KpiCard from '../components/KpiCard.jsx'
 import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import { getAll } from '../services/helpdeskStorage.js'
+import { getCurrentUser } from '../services/sessionService.js'
+import { getTickets } from '../services/ticketService.js'
 import { translate } from '../i18n/translations.js'
 
 const periods = ['day', 'week', 'month', 'year']
@@ -11,7 +13,7 @@ const priorities = ['urgent', 'high', 'medium', 'low']
 function loadDashboardData() {
   try {
     return {
-      tickets: getAll('tickets'),
+      tickets: getTickets(),
       users: getAll('users'),
       categories: getAll('categories'),
       departments: getAll('departments'),
@@ -47,6 +49,7 @@ function getPeriodStart(period) {
 
 function Dashboard() {
   const { language, theme } = useDashboardSettings()
+  const isAdmin = getCurrentUser()?.role === 'admin'
   const [period, setPeriod] = useState('year')
   const [category, setCategory] = useState('all')
   const [data] = useState(loadDashboardData)
@@ -178,8 +181,12 @@ function Dashboard() {
           : `${stats.averageResolution.toFixed(1)} ${t('hours')}`,
       tone: 'amber',
     },
-    { id: 'dashboard-users', icon: '♙', label: t('stats.users'), value: stats.totalUsers, tone: 'blue' },
-    { id: 'dashboard-equipment', icon: '▣', label: t('stats.equipment'), value: stats.totalEquipment, tone: 'violet' },
+    ...(isAdmin
+      ? [
+          { id: 'dashboard-users', icon: '♙', label: t('stats.users'), value: stats.totalUsers, tone: 'blue' },
+          { id: 'dashboard-equipment', icon: '▣', label: t('stats.equipment'), value: stats.totalEquipment, tone: 'violet' },
+        ]
+      : []),
     { icon: '!', label: t('stats.urgent'), value: stats.urgentTickets, tone: 'red' },
   ]
 
@@ -275,7 +282,7 @@ function Dashboard() {
                 <thead>
                   <tr>
                     <th>{t('ticket')}</th>
-                    <th>{t('requester')}</th>
+                    {isAdmin && <th>{t('requester')}</th>}
                     <th>{t('category')}</th>
                     <th>{t('priorityLabel')}</th>
                     <th>{t('statusLabel')}</th>
@@ -288,7 +295,7 @@ function Dashboard() {
                         <strong>{ticket.title}</strong>
                         <small>{ticket.id}</small>
                       </td>
-                      <td>{userNames[ticket.createdBy] || '—'}</td>
+                      {isAdmin && <td>{userNames[ticket.createdBy] || '—'}</td>}
                       <td>{categoryNames[ticket.category] || '—'}</td>
                       <td>
                         <span className={`priority-pill priority-${ticket.priority}`}>
