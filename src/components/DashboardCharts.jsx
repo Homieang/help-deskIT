@@ -37,10 +37,11 @@ function ChartCard({ id, title, children }) {
   )
 }
 
-function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
+function createChartOptions({ dark, rtl }) {
   const textColor = dark ? '#a9bed7' : '#71839a'
   const gridColor = dark ? '#2b405b' : '#e8eef6'
   const chartBackground = dark ? '#17263a' : '#ffffff'
+
   const baseOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -97,7 +98,17 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
         },
       }
     : baseOptions
-  const statusData = {
+
+  return {
+    chartBackground,
+    axisOptions,
+    radarOptions,
+    legendOptions,
+  }
+}
+
+function createChartData({ charts, titles, dark, chartBackground }) {
+  const status = {
     labels: charts.status.labels,
     datasets: [{
       data: charts.status.values,
@@ -107,7 +118,7 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
       hoverOffset: 5,
     }],
   }
-  const priorityData = {
+  const priority = {
     labels: charts.priority.labels,
     datasets: [{
       data: charts.priority.values,
@@ -117,7 +128,7 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
       hoverOffset: 5,
     }],
   }
-  const categoryData = {
+  const category = {
     labels: charts.category.labels,
     datasets: [{
       data: charts.category.values,
@@ -126,7 +137,7 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
       maxBarThickness: 34,
     }],
   }
-  const monthlyData = {
+  const monthly = {
     labels: charts.monthly.labels,
     datasets: [{
       data: charts.monthly.values,
@@ -139,7 +150,7 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
       pointBackgroundColor: '#3478e5',
     }],
   }
-  const departmentData = {
+  const department = {
     labels: charts.department.labels,
     datasets: [{
       label: titles.department,
@@ -152,25 +163,42 @@ function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
     }],
   }
 
+  return { status, priority, category, monthly, department }
+}
+
+function DashboardCharts({ charts, titles, sectionIds, rtl, dark = false }) {
+  const {
+    chartBackground,
+    axisOptions,
+    radarOptions,
+    legendOptions,
+  } = createChartOptions({ dark, rtl })
+  const chartData = createChartData({
+    charts,
+    titles,
+    dark,
+    chartBackground,
+  })
+
   return (
     <div className="dashboard-charts-grid">
       <ChartCard title={titles.status}>
-        <Pie data={statusData} options={legendOptions} />
+        <Pie data={chartData.status} options={legendOptions} />
       </ChartCard>
       <ChartCard title={titles.priority}>
         <Doughnut
-          data={priorityData}
+          data={chartData.priority}
           options={{ ...legendOptions, cutout: '66%' }}
         />
       </ChartCard>
       <ChartCard id={sectionIds.categories} title={titles.category}>
-        <Bar data={categoryData} options={axisOptions} />
+        <Bar data={chartData.category} options={axisOptions} />
       </ChartCard>
       <ChartCard title={titles.monthly}>
-        <Line data={monthlyData} options={axisOptions} />
+        <Line data={chartData.monthly} options={axisOptions} />
       </ChartCard>
       <ChartCard id={sectionIds.departments} title={titles.department}>
-        <Radar data={departmentData} options={radarOptions} />
+        <Radar data={chartData.department} options={radarOptions} />
       </ChartCard>
     </div>
   )
