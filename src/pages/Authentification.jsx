@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
-import { demoAccounts } from '../data/demoAccounts.js'
 import { saveLanguagePreference, translations } from '../i18n/translations.js'
 import { authenticateAccount, registerAccount } from '../services/accountService.js'
 import './Authentification.css'
@@ -211,7 +210,7 @@ function Authentification() {
 
           <div className="form-content">
             <div className="heading-block">
-              <span className="eyebrow">HELPDESK IT</span>
+              <span className="eyebrow">FIXDESK IT</span>
               <h1 id="login-title">
                 {isRegistering ? text.createAccountHeading : text.welcome}
               </h1>
@@ -397,26 +396,6 @@ function Authentification() {
               </div>
             </form>
 
-            {!isRegistering && (
-              <aside className="demo-card" aria-label={text.demoTitle}>
-                <div className="demo-card-heading">
-                  <span className="demo-icon" aria-hidden="true">i</span>
-                  <div>
-                    <h2>{text.demoTitle}</h2>
-                    <p>{text.demoHint}</p>
-                  </div>
-                </div>
-                <div className="demo-accounts">
-                  {demoAccounts.map((account) => (
-                    <div className="demo-account" key={account.role}>
-                      <span className="demo-role">{text[account.label]}</span>
-                      <code>{account.email}</code>
-                      <code>{account.password}</code>
-                    </div>
-                  ))}
-                </div>
-              </aside>
-            )}
           </div>
 
           <footer className="form-footer">
@@ -453,7 +432,7 @@ function Authentification() {
             <span />
           </div>
         </div>
-        <span className="art-caption">HELPDESK IT <span>·</span> TICKET MANAGEMENT</span>
+        <span className="art-caption">FIXDESK IT <span>·</span> TICKET MANAGEMENT</span>
       </section>
     </main>
   )
