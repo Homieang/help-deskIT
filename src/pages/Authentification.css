@@ -24,6 +24,7 @@
 .topbar,
 .form-options,
 .remember-option,
+.demo-card-heading,
 .form-footer {
   display: flex;
   align-items: center;
@@ -295,6 +296,81 @@
 .sign-out-button {
   margin-inline-start: 8px;
   font-size: inherit;
+}
+
+.demo-card {
+  margin-block-start: 25px;
+  padding: 14px 15px 13px;
+  border: 1px solid #e8e8f1;
+  border-radius: 10px;
+  background: #fbfbfe;
+}
+
+.demo-card-heading {
+  align-items: flex-start;
+  gap: 9px;
+  margin-block-end: 12px;
+}
+
+.demo-icon {
+  display: grid;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-block-start: 1px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeedff;
+  color: #5b54d6;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.demo-card h2 {
+  margin: 0 0 2px;
+  color: #34364c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.demo-card p {
+  color: #8c8ea0;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.demo-accounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.demo-account {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: #f3f3fa;
+}
+
+.demo-role {
+  margin-block-end: 2px;
+  color: #6662ba;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.demo-account code {
+  overflow: hidden;
+  color: #5e6074;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .form-footer {

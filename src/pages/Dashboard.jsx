@@ -3,7 +3,6 @@ import DashboardCharts from '../components/DashboardCharts.jsx'
 import KpiCard from '../components/KpiCard.jsx'
 import { useDashboardSettings } from '../contexts/DashboardSettingsContext.jsx'
 import { getAll } from '../services/helpdeskStorage.js'
-import { getTickets } from '../services/ticketService.js'
 import { translate } from '../i18n/translations.js'
 
 const periods = ['day', 'week', 'month', 'year']
@@ -12,7 +11,7 @@ const priorities = ['urgent', 'high', 'medium', 'low']
 function loadDashboardData() {
   try {
     return {
-      tickets: getTickets(),
+      tickets: getAll('tickets'),
       users: getAll('users'),
       categories: getAll('categories'),
       departments: getAll('departments'),

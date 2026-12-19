@@ -3,8 +3,14 @@ import './Brand.css'
 
 function Brand({ to = '/' }) {
   return (
-    <Link className="brand" to={to} aria-label="FixDesk home">
-      <img className="brand-logo" src="/fixdesk_logo.png" alt="" />
+    <Link className="brand" to={to} aria-label="Helpdesk home">
+      <span className="brand-mark" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
+      <span className="brand-name">helpdesk<span>it</span></span>
     </Link>
   )
 }
