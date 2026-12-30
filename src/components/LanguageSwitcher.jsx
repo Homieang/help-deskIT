@@ -1,8 +1,8 @@
 import './LanguageSwitcher.css'
 
-function LanguageSwitcher({ language, onChange }) {
+function LanguageSwitcher({ language, onChange, ariaLabel = 'Language' }) {
   return (
-    <nav className="language-switcher" aria-label="Language">
+    <nav className="language-switcher" aria-label={ariaLabel}>
       {['fr', 'ar', 'en'].map((option) => (
         <button
           aria-pressed={language === option}

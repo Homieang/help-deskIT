@@ -12,7 +12,10 @@ npm run dev
 
 The public landing page is available at `/`. It introduces the project and
 links to its features, workflow, sign-in, and account registration. The
-application sign-in page is available at `/login`.
+application sign-in page is available at `/login`. The landing page supports
+English, French, and Arabic (with right-to-left layout), plus light and dark
+themes. Its language and theme preferences are saved in `localStorage` under
+`helpdesk-language` and `helpdesk-it-theme`.
 
 ## Demo accounts
 
@@ -38,8 +41,7 @@ passwords are stored with a random salt and PBKDF2 hash in the local user record
 This is a browser-only demo: client-side role checks and local credentials are
 not production authentication or authorization.
 
-The page supports English, French, and Arabic, including right-to-left layout
-for Arabic. The artwork is CSS-only.
+The artwork is CSS-only.
 
 ## Dashboard
 
