@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom'
 import './Brand.css'
 
-function Brand({ to = '/' }) {
+function Brand({
+  to = '/',
+  ariaLabel = 'FixDesk home',
+  className = 'brand',
+  src = '/fixdesk_logo.png',
+}) {
   return (
-    <Link className="brand" to={to} aria-label="FixDesk home">
-      <img className="brand-logo" src="/fixdesk_logo.png" alt="" />
+    <Link className={className} to={to} aria-label={ariaLabel}>
+      <img className="brand-logo" src={src} alt="" />
     </Link>
   )
 }

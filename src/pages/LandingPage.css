@@ -61,6 +61,7 @@ html:has(.landing-page) {
   overflow: hidden;
   color: #fff;
   background:
+    radial-gradient(ellipse at 8% 5%, rgb(225 239 255 / 92%), transparent 34%),
     radial-gradient(ellipse at 82% 75%, rgb(224 236 255 / 52%), transparent 34%),
     radial-gradient(ellipse at 13% 91%, rgb(188 218 255 / 72%), transparent 44%),
     linear-gradient(132deg, #205f9b 0%, #3478e5 38%, #78a5e8 70%, #bfd7f2 100%);
@@ -133,38 +134,10 @@ html:has(.landing-page) {
   display: inline-flex;
   flex: 0 0 178px;
   align-items: center;
-  gap: 8px;
-  color: #fff !important;
 }
 
-.landing-logo-icon {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.landing-logo-wordmark {
-  display: grid;
-  gap: 1px;
-}
-
-.landing-logo-wordmark strong {
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -.7px;
-  line-height: 1;
-}
-
-.landing-logo-wordmark small {
-  color: rgb(255 255 255 / 83%);
-  font-size: 7px;
-  font-weight: 750;
-  letter-spacing: 2px;
+.landing-logo .brand-logo {
+  width: 178px;
 }
 
 .landing-nav-links,
@@ -1476,11 +1449,6 @@ html:has(.landing-page) {
   border-color: #42669a;
 }
 
-.landing-page[data-theme='dark'] .footer-brand .brand-logo {
-  border-radius: 4px;
-  background: #fff;
-}
-
 .landing-page[data-theme='dark'] .footer-brand p {
   color: var(--landing-muted);
 }
@@ -1535,16 +1503,11 @@ html:has(.landing-page) {
   }
 
   .landing-logo {
-    flex-basis: auto;
+    flex-basis: 145px;
   }
 
-  .landing-logo-icon {
-    width: 27px;
-    height: 27px;
-  }
-
-  .landing-logo-wordmark strong {
-    font-size: 17px;
+  .landing-logo .brand-logo {
+    width: 145px;
   }
 
   .landing-menu-toggle {

@@ -15,7 +15,6 @@ const landingText = {
     language: 'Language',
     navLabel: 'Main navigation',
     brandHome: 'FixDesk home',
-    brandDescriptor: 'IT HELPDESK',
     home: 'Home',
     featuresNav: 'Features',
     aboutNav: 'About',
@@ -135,7 +134,6 @@ const landingText = {
     language: 'Langue',
     navLabel: 'Navigation principale',
     brandHome: 'Accueil FixDesk',
-    brandDescriptor: 'SUPPORT INFORMATIQUE',
     home: 'Accueil',
     featuresNav: 'Fonctionnalités',
     aboutNav: 'À propos',
@@ -255,7 +253,6 @@ const landingText = {
     language: 'اللغة',
     navLabel: 'التنقل الرئيسي',
     brandHome: 'الصفحة الرئيسية FixDesk',
-    brandDescriptor: 'الدعم التقني',
     home: 'الرئيسية',
     featuresNav: 'المزايا',
     aboutNav: 'عن المشروع',
@@ -382,17 +379,7 @@ function readThemePreference() {
 }
 
 function LandingBrand({ copy }) {
-  return (
-    <Link aria-label={copy.brandHome} className="landing-logo" to="/">
-      <svg aria-hidden="true" className="landing-logo-icon" viewBox="0 0 32 32">
-        <path d="M7 4h14l5 5v19H7zM21 4v6h5M11 18l4 4 8-9" />
-      </svg>
-      <span className="landing-logo-wordmark">
-        <strong>FixDesk</strong>
-        <small>{copy.brandDescriptor}</small>
-      </span>
-    </Link>
-  )
+  return <Brand ariaLabel={copy.brandHome} className="landing-logo" to="/" />
 }
 
 function LandingPage() {
@@ -651,7 +638,13 @@ function LandingPage() {
 
       <footer className="landing-footer">
         <div className="footer-main">
-          <div className="footer-brand"><Brand to="/" /><p>{copy.footer.description}</p></div>
+          <div className="footer-brand">
+            <Brand
+              src={theme === 'dark' ? '/fixdesk_logo_light.png' : '/fixdesk_logo.png'}
+              to="/"
+            />
+            <p>{copy.footer.description}</p>
+          </div>
           <div className="footer-links"><b>{copy.footer.explore}</b><a href="#home">{copy.home}</a><a href="#features">{copy.featuresNav}</a><a href="#about">{copy.footer.about}</a><a href="#how-it-works">{copy.howNav}</a></div>
           <div className="footer-links"><b>{copy.footer.getStarted}</b><Link onClick={routeClick('/login')} to="/login">{copy.login}</Link><Link onClick={routeClick('/login?mode=register')} to="/login?mode=register">{copy.footer.createAccount}</Link></div>
         </div>
