@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getCurrentUser } from './services/sessionService.js'
 import Authentification from './pages/Authentification.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import DashboardLayout from './components/DashboardLayout.jsx'
 import Categories from './pages/Categories.jsx'
@@ -31,7 +32,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Authentification />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Authentification />} />
         <Route
           element={

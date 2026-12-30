@@ -1,6 +1,7 @@
 # Helpdesk IT
 
-A responsive React sign-in page for an IT helpdesk and ticket management app.
+A responsive React IT helpdesk app with a public landing page and ticket
+management workspace.
 
 ## Run locally
 
@@ -8,6 +9,10 @@ A responsive React sign-in page for an IT helpdesk and ticket management app.
 npm install
 npm run dev
 ```
+
+The public landing page is available at `/`. It introduces the project and
+links to its features, workflow, sign-in, and account registration. The
+application sign-in page is available at `/login`.
 
 ## Demo accounts
 

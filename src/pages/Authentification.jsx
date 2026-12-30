@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx'
 import { saveLanguagePreference, translations } from '../i18n/translations.js'
@@ -75,9 +75,12 @@ function readSavedAccount() {
 
 function Authentification() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [savedAccount] = useState(readSavedAccount)
   const [language, setLanguage] = useState('en')
-  const [isRegistering, setIsRegistering] = useState(false)
+  const [isRegistering, setIsRegistering] = useState(
+    () => new URLSearchParams(location.search).get('mode') === 'register',
+  )
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
