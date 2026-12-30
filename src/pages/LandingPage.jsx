@@ -1,41 +1,74 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import './LandingPage.css'
 
 const features = [
   {
     icon: '◷',
-    title: 'Ticket tracking',
+    title: 'Support ticket lifecycle',
     description:
-      'Follow every IT request from the first report to resolution, with clear status updates along the way.',
-    tone: 'violet',
-  },
-  {
-    icon: '♙',
-    title: 'One place for your team',
-    description:
-      'Bring employees, support agents and administrators together around the same requests.',
+      'Employees submit requests and follow them through Open, In progress, Resolved and Closed.',
     tone: 'blue',
   },
   {
-    icon: '▣',
-    title: 'Equipment management',
+    icon: '♙',
+    title: 'Team and request ownership',
     description:
-      'Keep track of devices, assignments and availability alongside the tickets they support.',
+      'Administrators can choose the requester, assign support staff and organize work by department.',
+    tone: 'indigo',
+  },
+  {
+    icon: '☷',
+    title: 'Categories and conversations',
+    description:
+      'Classify requests by category and priority, then keep updates and staff-only notes with each ticket.',
+    tone: 'teal',
+  },
+  {
+    icon: '▣',
+    title: 'Equipment inventory',
+    description:
+      'Track devices, assignments and availability, and connect equipment to the related support request.',
     tone: 'green',
   },
 ]
 
 function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
+  const routeChangeStarted = useRef(false)
+  const navigate = useNavigate()
 
   function closeMenu() {
     setMenuOpen(false)
   }
 
+  function routeClick(path) {
+    return (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      if (routeChangeStarted.current) return
+
+      routeChangeStarted.current = true
+      setIsLeaving(true)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.setTimeout(() => navigate(path), reduceMotion ? 0 : 160)
+    }
+  }
+
   return (
-    <main className="landing-page">
+    <main className={`landing-page${isLeaving ? ' landing-page-is-leaving' : ''}`}>
       <section className="landing-hero" id="home">
         <div className="landing-orbit landing-orbit-one" aria-hidden="true" />
         <div className="landing-orbit landing-orbit-two" aria-hidden="true" />
@@ -60,21 +93,21 @@ function LandingPage() {
               <a href="#how-it-works" onClick={closeMenu}>How it works</a>
             </div>
             <div className="landing-nav-actions">
-              <Link className="landing-login-link" to="/login">Log in</Link>
-              <Link className="landing-signup-link" to="/login?mode=register">Get started</Link>
+              <Link className="landing-login-link" onClick={routeClick('/login')} to="/login">Log in</Link>
+              <Link className="landing-signup-link" onClick={routeClick('/login?mode=register')} to="/login?mode=register">Get started</Link>
             </div>
           </nav>
         </header>
 
         <div className="landing-hero-copy">
           <span className="landing-eyebrow"><span /> IT support, made simple</span>
-          <h1>Better support.<br /><span>Less friction.</span></h1>
+          <h1>Your IT helpdesk.<br /><span>All in one place.</span></h1>
           <p>
-            FixDesk brings your IT requests, support team and equipment together
-            in one clear, easy-to-use workspace.
+            FixDesk is an IT helpdesk for submitting, assigning and tracking
+            employee support tickets, from the first request to resolution.
           </p>
           <div className="landing-hero-actions">
-            <Link className="landing-button landing-button-dark" to="/login?mode=register">
+            <Link className="landing-button landing-button-dark" onClick={routeClick('/login?mode=register')} to="/login?mode=register">
               Get started <span aria-hidden="true">→</span>
             </Link>
             <a className="landing-button landing-button-glass" href="#features">
@@ -147,8 +180,8 @@ function LandingPage() {
       <section className="landing-section landing-features" id="features">
         <div className="landing-section-heading">
           <span className="landing-section-kicker">A BETTER WAY TO GET HELP</span>
-          <h2>Support work, <span>all in one place.</span></h2>
-          <p>Less time chasing updates. More time solving the problems that matter.</p>
+          <h2>Everything a helpdesk ticket <span>needs to move forward.</span></h2>
+          <p>Organize requests, ownership, updates and equipment in one support workflow.</p>
         </div>
         <div className="landing-feature-grid">
           {features.map((feature, index) => (
@@ -166,12 +199,13 @@ function LandingPage() {
       <section className="landing-about" id="about">
         <div className="about-copy">
           <span className="landing-section-kicker">ABOUT FIXDESK</span>
-          <h2>IT support should feel <span>straightforward.</span></h2>
+          <h2>A shared workspace for <span>IT support requests.</span></h2>
           <p>
-            FixDesk is a helpdesk project designed to make everyday IT support
-            easier to follow and easier to manage. Employees can submit and
-            track requests, while support teams can organize tickets, people,
-            departments and equipment in one shared space.
+            FixDesk is an IT helpdesk and ticket-management project. Employees
+            submit a ticket with its category, priority and description, then
+            follow its progress. Administrators organize users and departments,
+            assign requests to support staff, and manage equipment from the same
+            workspace.
           </p>
           <a className="about-link" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
         </div>
@@ -186,19 +220,19 @@ function LandingPage() {
       <section className="landing-section landing-workflow" id="how-it-works">
         <div className="landing-section-heading">
           <span className="landing-section-kicker">SIMPLE BY DESIGN</span>
-          <h2>From request to <span>resolved.</span></h2>
-          <p>A clear process keeps everyone informed and moving forward.</p>
+          <h2>How the ticket workflow <span>works.</span></h2>
+          <p>Each request has an owner, a status and a history, so its progress is easy to understand.</p>
         </div>
         <div className="workflow-steps">
-          <article><span>01</span><h3>Submit a request</h3><p>Share what you need, add the details, and send it to the support team.</p></article>
-          <article><span>02</span><h3>Get the right support</h3><p>Requests are organized by category, priority and department.</p></article>
-          <article><span>03</span><h3>Stay up to date</h3><p>Follow progress and see when your issue has been resolved.</p></article>
+          <article><span>01</span><h3>Employee creates a ticket</h3><p>Describe the IT issue, select a category and priority, and add any relevant equipment.</p></article>
+          <article><span>02</span><h3>Support team takes ownership</h3><p>An administrator reviews the request, assigns support staff and moves it from Open to In progress.</p></article>
+          <article><span>03</span><h3>Updates lead to resolution</h3><p>Comments keep the conversation together. The ticket advances to Resolved, then Closed.</p></article>
         </div>
       </section>
 
       <section className="landing-cta">
         <div><span className="landing-section-kicker">READY TO GET ORGANIZED?</span><h2>Make IT support<br />feel a little easier.</h2><p>Bring your team and requests together with FixDesk.</p></div>
-        <Link className="landing-button landing-button-white" to="/login?mode=register">Get started <span aria-hidden="true">→</span></Link>
+        <Link className="landing-button landing-button-white" onClick={routeClick('/login?mode=register')} to="/login?mode=register">Get started <span aria-hidden="true">→</span></Link>
         <span className="cta-decoration cta-decoration-one" aria-hidden="true" />
         <span className="cta-decoration cta-decoration-two" aria-hidden="true" />
       </section>
@@ -207,7 +241,7 @@ function LandingPage() {
         <div className="footer-main">
           <div className="footer-brand"><Brand to="/" /><p>A clearer way to manage everyday IT support.</p></div>
           <div className="footer-links"><b>Explore</b><a href="#home">Home</a><a href="#features">Features</a><a href="#about">About the project</a><a href="#how-it-works">How it works</a></div>
-          <div className="footer-links"><b>Get started</b><Link to="/login">Log in</Link><Link to="/login?mode=register">Create an account</Link></div>
+          <div className="footer-links"><b>Get started</b><Link onClick={routeClick('/login')} to="/login">Log in</Link><Link onClick={routeClick('/login?mode=register')} to="/login?mode=register">Create an account</Link></div>
         </div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} FixDesk IT. Built to make support simpler.</span><a href="#home">Back to top ↑</a></div>
       </footer>
