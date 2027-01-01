@@ -149,7 +149,11 @@ function DashboardLayout() {
           id="dashboard-sidebar"
         >
           <div className="sidebar-topbar">
-            <Brand to="/dashboard" />
+            <Brand
+              logoOnly={collapsed}
+              src={collapsed ? '/fixdesk_logo_mark.png' : undefined}
+              to="/dashboard"
+            />
             <button
               aria-expanded={!collapsed}
               aria-label={collapsed ? t('expandSidebar') : t('collapseSidebar')}

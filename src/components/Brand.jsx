@@ -6,10 +6,15 @@ function Brand({
   ariaLabel = 'FixDesk home',
   className = 'brand',
   src = '/fixdesk_logo.png',
+  logoOnly = false,
 }) {
   return (
     <Link className={className} to={to} aria-label={ariaLabel}>
-      <img className="brand-logo" src={src} alt="" />
+      <img
+        className={`brand-logo${logoOnly ? ' brand-logo-mark' : ''}`}
+        src={src}
+        alt=""
+      />
     </Link>
   )
 }
