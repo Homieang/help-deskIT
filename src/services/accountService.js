@@ -115,20 +115,23 @@ export async function registerAccount({
 
 export async function authenticateAccount(email, password) {
   const normalizedEmail = normalizeEmail(email)
+  const users = getAll('users')
   const demoAccount = demoAccounts.find(
-    (account) =>
-      normalizeEmail(account.email) === normalizedEmail &&
-      account.password === password,
+    (account) => {
+      const profile = users.find((user) => user.id === account.userId)
+      return (
+        normalizeEmail(profile?.email || account.email) === normalizedEmail &&
+        account.password === password
+      )
+    },
   )
   if (demoAccount) {
-    const users = getAll('users')
     const profile =
       users.find((user) => user.id === demoAccount.userId) ||
-      users.find((user) => normalizeEmail(user.email || '') === normalizedEmail) ||
-      users.find((user) => user.role === demoAccount.role)
+      users.find((user) => normalizeEmail(user.email || '') === normalizedEmail)
     return {
       userId: profile?.id || '',
-      email: demoAccount.email,
+      email: profile?.email || demoAccount.email,
       role: demoAccount.role,
       signedInAt: new Date().toISOString(),
     }

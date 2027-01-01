@@ -592,7 +592,6 @@ function LandingPage() {
               <span className={`feature-icon feature-icon-${['blue', 'indigo', 'teal', 'green'][index]}`} aria-hidden="true">
                 {['◷', '♙', '☷', '▣'][index]}
               </span>
-              <span className="feature-number">0{index + 1}</span>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
               <a href="#how-it-works">{copy.features.learnMore} <span aria-hidden="true">→</span></a>
