@@ -90,7 +90,7 @@ export const translations = {
         day: 'Today',
         week: 'This week',
         month: 'This month',
-        year: 'This year',
+        year: 'Last 12 months',
       },
       stats: {
         tickets: 'Total tickets',
@@ -558,7 +558,7 @@ export const translations = {
         day: 'Aujourd’hui',
         week: 'Cette semaine',
         month: 'Ce mois-ci',
-        year: 'Cette année',
+        year: '12 derniers mois',
       },
       stats: {
         tickets: 'Total des tickets',
@@ -1026,7 +1026,7 @@ export const translations = {
         day: 'اليوم',
         week: 'هذا الأسبوع',
         month: 'هذا الشهر',
-        year: 'هذه السنة',
+        year: 'آخر 12 شهرًا',
       },
       stats: {
         tickets: 'إجمالي التذاكر',

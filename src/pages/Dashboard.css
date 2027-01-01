@@ -1289,6 +1289,11 @@
   color: var(--dashboard-text);
 }
 
+.dashboard-layout[data-theme='dark'] .sidebar-signout:hover {
+  background: rgb(202 79 92 / 16%);
+  color: #ff9da5;
+}
+
 .dashboard-layout[data-theme='dark'] .sidebar-link:hover,
 .dashboard-layout[data-theme='dark'] .sidebar-link-active,
 .dashboard-layout[data-theme='dark'] .sidebar-link-icon,

@@ -41,7 +41,7 @@ function getPeriodStart(period) {
   } else if (period === 'month') {
     start.setDate(1)
   } else if (period === 'year') {
-    start.setMonth(0, 1)
+    start.setFullYear(start.getFullYear() - 1)
   }
 
   return start
@@ -119,13 +119,17 @@ function Dashboard() {
     const priorityCounts = countBy(filteredTickets, (ticket) => ticket.priority)
     const categoryCounts = countBy(filteredTickets, (ticket) => ticket.category)
     const departmentCounts = countBy(filteredTickets, (ticket) => ticket.department)
-    const currentYear = new Date().getFullYear()
+    const now = new Date()
+    const currentYear = now.getFullYear()
+    const currentMonth = now.getMonth()
+    const months = Array.from({ length: 12 }, (_, index) =>
+      new Date(currentYear, currentMonth - 11 + index, 1),
+    )
+    const monthKey = (date) => `${date.getFullYear()}-${date.getMonth()}`
     const monthlyCounts = filteredTickets.reduce((counts, ticket) => {
       const createdAt = new Date(ticket.createdAt)
-      if (createdAt.getFullYear() === currentYear) {
-        const month = createdAt.getMonth()
-        counts[month] = (counts[month] || 0) + 1
-      }
+      const key = monthKey(createdAt)
+      counts[key] = (counts[key] || 0) + 1
       return counts
     }, {})
     const monthFormatter = new Intl.DateTimeFormat(language, { month: 'short' })
@@ -148,10 +152,8 @@ function Dashboard() {
         values: categories.map((item) => categoryCounts[item.id] || 0),
       },
       monthly: {
-        labels: Array.from({ length: 12 }, (_, month) =>
-          monthFormatter.format(new Date(currentYear, month, 1)),
-        ),
-        values: Array.from({ length: 12 }, (_, month) => monthlyCounts[month] || 0),
+        labels: months.map((month) => monthFormatter.format(month)),
+        values: months.map((month) => monthlyCounts[monthKey(month)] || 0),
       },
       department: {
         labels: departments.map((item) => item.name),
