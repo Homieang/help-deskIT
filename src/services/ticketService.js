@@ -24,14 +24,12 @@ function requireUser() {
   return user
 }
 
-function requireAdmin(user) {
-  if (user.role !== 'admin') {
-    throw new Error('Only administrators can perform this action.')
-  }
+function canManageTickets(user) {
+  return user.role === 'admin' || user.role === 'agent'
 }
 
 function hideInternalNotes(ticket, user) {
-  if (user.role === 'admin') return ticket
+  if (canManageTickets(user)) return ticket
   return {
     ...ticket,
     comments: (ticket.comments || []).filter((comment) => !comment.internal),
@@ -40,7 +38,7 @@ function hideInternalNotes(ticket, user) {
 
 function getAccessibleTicket(id, user) {
   const ticket = getById('tickets', id)
-  if (!ticket || (user.role !== 'admin' && ticket.createdBy !== user.id)) {
+  if (!ticket || (!canManageTickets(user) && ticket.createdBy !== user.id)) {
     throw new Error('Ticket not found.')
   }
   return ticket
@@ -88,9 +86,9 @@ export function getTickets(scope = 'all') {
   const user = requireUser()
   const tickets = getAll('tickets')
 
-  if (user.role !== 'admin' || scope === 'mine') {
+  if (!canManageTickets(user) || scope === 'mine') {
     const ownedTickets = tickets.filter((ticket) => ticket.createdBy === user.id)
-    if (user.role === 'admin') return ownedTickets
+    if (canManageTickets(user)) return ownedTickets
     return ownedTickets.map((ticket) => hideInternalNotes(ticket, user))
   }
   return tickets
@@ -152,29 +150,30 @@ export function createTicket(fields) {
 
 export function updateTicket(id, changes) {
   const user = requireUser()
+  const managesTickets = canManageTickets(user)
   const ticket = getAccessibleTicket(id, user)
   if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
     throw new TypeError('Ticket updates must be an object.')
   }
 
-  if (user.role !== 'admin' && ticket.status !== 'open') {
+  if (!managesTickets && ticket.status !== 'open') {
     throw new Error('Only open tickets can be edited by employees.')
   }
 
   const allowedFields =
-    user.role === 'admin'
+    managesTickets
       ? [
           'title',
           'description',
           'category',
           'priority',
           'status',
-          'createdBy',
           'assignedTo',
           'department',
           'equipmentId',
         ]
       : ['title', 'description', 'category', 'priority', 'equipmentId']
+  if (user.role === 'admin') allowedFields.push('createdBy')
   const forbiddenFields = Object.keys(changes).filter(
     (field) => !allowedFields.includes(field),
   )
@@ -216,7 +215,9 @@ export function updateTicket(id, changes) {
 
 export function deleteTicket(id) {
   const user = requireUser()
-  requireAdmin(user)
+  if (!canManageTickets(user)) {
+    throw new Error('Only support agents and administrators can delete tickets.')
+  }
   getAccessibleTicket(id, user)
   return deleteItem('tickets', id)
 }
@@ -224,14 +225,15 @@ export function deleteTicket(id) {
 export function addTicketComment(id, text, internal = false) {
   const user = requireUser()
   const ticket = getAccessibleTicket(id, user)
+  const managesTickets = canManageTickets(user)
   if (typeof text !== 'string') throw new TypeError('Comment must be text.')
-  if (user.role !== 'admin' && ticket.status === 'closed') {
+  if (!managesTickets && ticket.status === 'closed') {
     throw new Error('Closed tickets are read-only for employees.')
   }
   const commentText = text.trim()
   if (!commentText) throw new Error('Comment cannot be empty.')
-  if (internal && user.role !== 'admin') {
-    throw new Error('Only administrators can add internal notes.')
+  if (internal && !managesTickets) {
+    throw new Error('Only support agents and administrators can add internal notes.')
   }
 
   const comment = {

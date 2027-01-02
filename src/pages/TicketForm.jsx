@@ -31,12 +31,15 @@ function TicketForm() {
   const [user] = useState(getCurrentUser)
   const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
+  const isAgent = user.role === 'agent'
+  const canManageTickets = isAdmin || isAgent
+  const canSetManagementFields = isAdmin || (isAgent && isEditing)
   const [lookups] = useState(loadLookups)
   const [initialTicket] = useState(() => {
     if (!isEditing) return { ticket: null, error: '' }
     try {
       const ticket = getTicket(ticketId)
-      if (!isAdmin && ticket.status !== 'open') {
+      if (!canManageTickets && ticket.status !== 'open') {
         return { ticket: null, error: translate(language, 'tickets.editNotAllowed') }
       }
       return { ticket, error: '' }
@@ -117,18 +120,21 @@ function TicketForm() {
 
     try {
       const savedTicket = isEditing
-        ? updateTicket(
-            ticketId,
-            isAdmin
-              ? form
-              : {
-                  title: form.title,
-                  description: form.description,
-                  category: form.category,
-                  priority: form.priority,
+        ? updateTicket(ticketId, {
+            title: form.title,
+            description: form.description,
+            category: form.category,
+            priority: form.priority,
+            ...(canManageTickets
+              ? {
+                  status: form.status,
+                  assignedTo: form.assignedTo,
+                  department: form.department,
                   equipmentId: form.equipmentId,
-                },
-          )
+                }
+              : { equipmentId: form.equipmentId }),
+            ...(isAdmin ? { createdBy: form.createdBy } : {}),
+          })
         : createTicket(form)
       navigate(`/tickets/${savedTicket.id}`, {
         state: { notice: t(isEditing ? 'updated' : 'created') },
@@ -246,7 +252,7 @@ function TicketForm() {
             </label>
           )}
 
-          {isAdmin && (
+          {canSetManagementFields && (
             <label className="ticket-form-field">
               <span>{t('assignedLabel')}</span>
               <select name="assignedTo" onChange={updateField} value={form.assignedTo}>
@@ -260,7 +266,7 @@ function TicketForm() {
             </label>
           )}
 
-          {isAdmin && (
+          {canSetManagementFields && (
             <label className="ticket-form-field">
               <span>{t('departmentLabel')}</span>
               <select name="department" onChange={updateField} value={form.department}>
@@ -271,7 +277,7 @@ function TicketForm() {
               </select>
             </label>
           )}
-          {!isAdmin && (
+          {!canSetManagementFields && (
             <label className="ticket-form-field">
               <span>{translate(language, 'departments.ticketDepartmentReadOnly')}</span>
               <input
@@ -296,7 +302,7 @@ function TicketForm() {
             </select>
           </label>
 
-          {isAdmin && (
+          {canSetManagementFields && (
             <label className="ticket-form-field">
               <span>{t('statusLabel')}</span>
               <select

@@ -35,6 +35,7 @@ function Tickets() {
   const [user] = useState(getCurrentUser)
   const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
+  const canManageTickets = isAdmin || user.role === 'agent'
   const [scope, setScope] = useState('all')
   const [tickets, setTickets] = useState(() => getTickets('all'))
   const [search, setSearch] = useState('')
@@ -107,7 +108,7 @@ function Tickets() {
   }
 
   function exportCsv() {
-    const headings = isAdmin
+    const headings = canManageTickets
       ? ['ticket', 'title', 'requester', 'assignedTo', 'category', 'priority', 'status', 'date']
       : ['ticket', 'title', 'category', 'priority', 'status', 'date']
     const translatedHeadings = headings.map((heading) => t(heading))
@@ -130,7 +131,7 @@ function Tickets() {
         ticket.status,
         ticket.createdAt,
       ]
-      return (isAdmin ? [...common, ...adminFields] : [...common.slice(0, 2), ...employeeFields])
+      return (canManageTickets ? [...common, ...adminFields] : [...common.slice(0, 2), ...employeeFields])
         .map(escapeCsv)
         .join(',')
     })
@@ -171,7 +172,7 @@ function Tickets() {
       title={t('pageTitle')}
     >
       <section className="ticket-workspace">
-        {isAdmin && (
+        {canManageTickets && (
           <div className="ticket-scope-tabs" role="tablist" aria-label="Ticket scope">
             <button
               aria-selected={scope === 'all'}
@@ -231,7 +232,7 @@ function Tickets() {
               ))}
             </select>
           </label>
-          {isAdmin && (
+          {canManageTickets && (
             <>
               <label className="ticket-select">
                 <span className="visually-hidden">{t('priorityFilter')}</span>
@@ -313,8 +314,8 @@ function Tickets() {
             <thead>
               <tr>
                 <th>{t('ticket')}</th>
-                {isAdmin && <th>{t('requester')}</th>}
-                {isAdmin && <th>{t('assignedTo')}</th>}
+                      {canManageTickets && <th>{t('requester')}</th>}
+                      {canManageTickets && <th>{t('assignedTo')}</th>}
                 <th>{t('category')}</th>
                 <th>{t('priority')}</th>
                 <th>{t('status')}</th>
@@ -330,8 +331,8 @@ function Tickets() {
                     <small>{ticket.id}</small>
                     {isOverdue(ticket) && <span className="overdue-badge">{t('overdue')}</span>}
                   </td>
-                  {isAdmin && <td>{userNames[ticket.createdBy] || '—'}</td>}
-                  {isAdmin && <td>{userNames[ticket.assignedTo] || t('noAssignee')}</td>}
+                  {canManageTickets && <td>{userNames[ticket.createdBy] || '—'}</td>}
+                  {canManageTickets && <td>{userNames[ticket.assignedTo] || t('noAssignee')}</td>}
                   <td>{categoryNames[ticket.category] || '—'}</td>
                   <td>
                     <span className={`priority-pill priority-${ticket.priority}`}>
@@ -349,12 +350,12 @@ function Tickets() {
                       <Link className="ticket-row-action" to={`/tickets/${ticket.id}`}>
                         {t('view')}
                       </Link>
-                      {(isAdmin || ticket.status === 'open') && (
+                      {(canManageTickets || ticket.status === 'open') && (
                         <Link className="ticket-row-action" to={`/tickets/${ticket.id}/edit`}>
                           {t('edit')}
                         </Link>
                       )}
-                      {isAdmin && (
+                      {canManageTickets && (
                         <button
                           className="ticket-row-action ticket-delete-action"
                           onClick={() => setTicketToDelete(ticket)}
@@ -369,7 +370,7 @@ function Tickets() {
               ))}
               {visibleTickets.length === 0 && (
                 <tr>
-                  <td className="ticket-empty-cell" colSpan={isAdmin ? 8 : 6}>
+                  <td className="ticket-empty-cell" colSpan={canManageTickets ? 8 : 6}>
                     {t('empty')}
                   </td>
                 </tr>

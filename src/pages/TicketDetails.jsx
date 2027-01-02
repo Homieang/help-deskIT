@@ -29,6 +29,7 @@ function TicketDetails() {
   const [user] = useState(getCurrentUser)
   const { language } = useDashboardSettings()
   const isAdmin = user.role === 'admin'
+  const canManageTickets = isAdmin || user.role === 'agent'
   const [initialTicket] = useState(() => {
     try {
       return { ticket: getTicket(ticketId), error: '' }
@@ -65,9 +66,9 @@ function TicketDetails() {
   const equipmentNames = Object.fromEntries(
     lookups.equipment.map((item) => [item.id, item.name]),
   )
-  const isReadOnly = user.role !== 'admin' && ticket?.status === 'closed'
+  const isReadOnly = !canManageTickets && ticket?.status === 'closed'
   const comments = (ticket?.comments || []).filter(
-    (comment) => isAdmin || !comment.internal,
+    (comment) => canManageTickets || !comment.internal,
   )
 
   function updateAdminField(event) {
@@ -94,7 +95,7 @@ function TicketDetails() {
       const updatedTicket = addTicketComment(
         ticket.id,
         commentText,
-        isAdmin && internalNote,
+        canManageTickets && internalNote,
       )
       setTicket(updatedTicket)
       setCommentText('')
@@ -129,7 +130,7 @@ function TicketDetails() {
     )
   }
 
-  const canEdit = isAdmin || (!isAdmin && ticket.status === 'open')
+  const canEdit = canManageTickets || ticket.status === 'open'
 
   return (
     <TicketPageFrame
@@ -148,7 +149,7 @@ function TicketDetails() {
               {t('edit')}
             </Link>
           )}
-          {isAdmin && (
+          {canManageTickets && (
             <button
               className="ticket-danger-button"
               onClick={() => setConfirmDelete(true)}
@@ -221,7 +222,7 @@ function TicketDetails() {
           </dl>
         </article>
 
-        {isAdmin && (
+        {canManageTickets && (
           <form className="ticket-detail-card ticket-admin-controls" onSubmit={saveAdminChanges}>
             <h2>{t('details')}</h2>
             <label className="ticket-form-field">
@@ -316,7 +317,7 @@ function TicketDetails() {
                   value={commentText}
                 />
               </label>
-              {isAdmin && (
+              {canManageTickets && (
                 <label className="ticket-checkbox">
                   <input
                     checked={internalNote}
