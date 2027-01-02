@@ -287,7 +287,11 @@ function DashboardLayout() {
           <div className="sidebar-topbar">
             <Brand
               logoOnly={collapsed}
-              src={collapsed ? '/fixdesk_logo_mark.png' : undefined}
+              src={
+                collapsed
+                  ? `${import.meta.env.BASE_URL}fixdesk_logo_mark.png`
+                  : undefined
+              }
               to="/dashboard"
             />
             <button

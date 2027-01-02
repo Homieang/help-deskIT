@@ -639,7 +639,11 @@ function LandingPage() {
         <div className="footer-main">
           <div className="footer-brand">
             <Brand
-              src={theme === 'dark' ? '/fixdesk_logo_light.png' : '/fixdesk_logo.png'}
+              src={
+                theme === 'dark'
+                  ? `${import.meta.env.BASE_URL}fixdesk_logo_light.png`
+                  : `${import.meta.env.BASE_URL}fixdesk_logo.png`
+              }
               to="/"
             />
             <p>{copy.footer.description}</p>

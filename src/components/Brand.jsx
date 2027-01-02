@@ -5,7 +5,7 @@ function Brand({
   to = '/',
   ariaLabel = 'FixDesk home',
   className = 'brand',
-  src = '/fixdesk_logo.png',
+  src = `${import.meta.env.BASE_URL}fixdesk_logo.png`,
   logoOnly = false,
 }) {
   return (
